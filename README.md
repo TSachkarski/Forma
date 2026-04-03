@@ -77,12 +77,6 @@ Modal-based checkout flow triggered from the cart drawer. Includes a 3-step prog
 
 The entire project is a single self-contained HTML file with no external dependencies beyond Google Fonts.
 
-```
-forma-improved.html   — complete site (HTML + CSS + JS)
-forma-case-study.docx — UX/UI design case study document
-README.md             — this file
-```
-
 ---
 
 ## Running the Project
@@ -90,7 +84,7 @@ README.md             — this file
 No build step, no package manager, no server required. Open the file directly in any modern browser:
 
 ```bash
-open forma-improved.html
+open index.html
 ```
 
 Or drag the file into a browser window.
@@ -102,10 +96,6 @@ Or drag the file into a browser window.
 All photography sourced from [Unsplash](https://unsplash.com) under the Unsplash License. Images are loaded directly via URL and lazy-loaded for performance. No images are bundled in the file.
 
 ---
-
-## Design Decisions
-
-A full writeup of the design process — research, design system rationale, page-by-page decisions, responsive strategy, and reflections — is available in `forma-case-study.docx`.
 
 Key principles that guided every decision:
 
@@ -122,4 +112,4 @@ Forma is a fictional brand created for this portfolio project. All product names
 
 ---
 
-*Portfolio project — [Your Name] · [Year]*
+*Portfolio project — [Trajche Sachkarski] · [2026]*
