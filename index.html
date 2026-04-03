@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forma — Curated Living Objects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,200;9..40,300;9..40,400&display=swap" rel="stylesheet">
+<style>
+
+/* ═══════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --obsidian: #1a1a18;
+  --linen: #f5f3ef;
+  --parchment: #ede9e1;
+  --sand: #c8b89a;
+  --slate: #8a8a7e;
+  --charcoal: #3d3d36;
+  --gap: 2px;
+  --transition-page: 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--linen);
+  color: var(--obsidian);
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+img { display: block; max-width: 100%; }
+button { cursor: none; font-family: inherit; }
+a { text-decoration: none; color: inherit; cursor: none; }
+ul { list-style: none; }
+
+/* ═══════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════ */
+.cursor-dot {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  background: var(--obsidian);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s, width 0.25s, height 0.25s, background 0.25s;
+}
+
+.cursor-ring {
+  position: fixed;
+  width: 30px;
+  height: 30px;
+  border: 0.5px solid var(--obsidian);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: left 0.12s ease-out, top 0.12s ease-out, width 0.25s, height 0.25s, opacity 0.25s;
+}
+
+body.cursor-hover .cursor-dot { width: 10px; height: 10px; background: var(--sand); }
+body.cursor-hover .cursor-ring { width: 48px; height: 48px; opacity: 0.5; }
+body.cursor-dark .cursor-dot { background: var(--linen); }
+body.cursor-dark .cursor-ring { border-color: var(--linen); }
+
+@media (max-width: 900px) {
+  body { cursor: auto; }
+  .cursor-dot, .cursor-ring { display: none; }
+  button, a { cursor: pointer; }
+}
+
+/* ═══════════════════════════════════════
+   PAGE TRANSITIONS
+═══════════════════════════════════════ */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  background: var(--obsidian);
+  z-index: 8000;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  pointer-events: none;
+}
+
+.page-curtain.closing {
+  animation: curtainClose 0.35s cubic-bezier(0.76,0,0.24,1) forwards;
+}
+
+.page-curtain.opening {
+  animation: curtainOpen 0.35s cubic-bezier(0.76,0,0.24,1) forwards;
+}
+
+@keyframes curtainClose {
+  from { transform: scaleY(0); transform-origin: bottom; }
+  to   { transform: scaleY(1); transform-origin: bottom; }
+}
+
+@keyframes curtainOpen {
+  from { transform: scaleY(1); transform-origin: top; }
+  to   { transform: scaleY(0); transform-origin: top; }
+}
+
+/* ═══════════════════════════════════════
+   SCROLL ANIMATIONS
+═══════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.8s cubic-bezier(0.4,0,0.2,1), transform 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ═══════════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════════ */
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 300;
+  display: block;
+}
+
+/* ═══════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════ */
+.btn-primary {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 15px 36px;
+  background: var(--obsidian);
+  color: var(--linen);
+  border: none;
+  font-weight: 300;
+  transition: opacity 0.2s, letter-spacing 0.3s;
+  border-radius: 0;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--sand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.76,0,0.24,1);
+  z-index: 0;
+}
+.btn-primary:hover::after { transform: scaleX(1); }
+.btn-primary span { position: relative; z-index: 1; }
+
+.btn-outline {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 14px 36px;
+  background: transparent;
+  color: var(--obsidian);
+  border: 0.5px solid var(--obsidian);
+  font-weight: 300;
+  transition: background 0.3s, color 0.3s;
+  border-radius: 0;
+}
+.btn-outline:hover { background: var(--obsidian); color: var(--linen); }
+
+.btn-outline-light {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 14px 36px;
+  background: transparent;
+  color: var(--linen);
+  border: 0.5px solid rgba(245,243,239,0.5);
+  font-weight: 300;
+  transition: background 0.3s, color 0.3s;
+  border-radius: 0;
+}
+.btn-outline-light:hover { background: var(--linen); color: var(--obsidian); }
+
+.btn-text {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--obsidian);
+  border: none;
+  border-bottom: 0.5px solid var(--obsidian);
+  padding-bottom: 3px;
+  font-weight: 300;
+  border-radius: 0;
+  padding-left: 0;
+  padding-right: 0;
+  transition: letter-spacing 0.3s;
+}
+.btn-text:hover { letter-spacing: 0.22em; }
+
+/* ═══════════════════════════════════════
+   ANNOUNCE + NAV
+═══════════════════════════════════════ */
+.announce-bar {
+  background: var(--obsidian);
+  color: var(--linen);
+  text-align: center;
+  padding: 10px 16px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 300;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.announce-inner {
+  display: inline-block;
+  animation: marquee 22s linear infinite;
+}
+
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 48px;
+  background: var(--linen);
+  border-bottom: 0.5px solid rgba(26,26,24,0.15);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  transition: box-shadow 0.3s;
+}
+
+.nav.scrolled { box-shadow: 0 1px 20px rgba(26,26,24,0.06); }
+
+.nav-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 22px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--obsidian);
+}
+
+.nav-links {
+  display: flex;
+  gap: 40px;
+}
+
+.nav-links a {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+  font-weight: 300;
+  transition: color 0.2s;
+  padding-bottom: 3px;
+  position: relative;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 0.5px;
+  background: var(--obsidian);
+  transform: scaleX(0);
+  transition: transform 0.3s cubic-bezier(0.76,0,0.24,1);
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after { transform: scaleX(1); }
+.nav-links a.active { color: var(--obsidian); }
+
+.nav-right { display: flex; align-items: center; gap: 24px; }
+
+.cart-btn {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--obsidian);
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+}
+
+.cart-count {
+  width: 18px;
+  height: 18px;
+  background: var(--obsidian);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--linen);
+  font-weight: 400;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.cart-count.bump { animation: cartBump 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+
+@keyframes cartBump {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.5); }
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+
+.hamburger span {
+  display: block;
+  width: 22px;
+  height: 1px;
+  background: var(--obsidian);
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+.hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+.nav-drawer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--linen);
+  z-index: 300;
+  flex-direction: column;
+  padding: 80px 40px 40px;
+  gap: 0;
+}
+
+.nav-drawer.open { display: flex; }
+
+.nav-drawer-close {
+  position: absolute;
+  top: 24px; right: 24px;
+  background: none;
+  border: none;
+  font-size: 28px;
+  color: var(--obsidian);
+  font-weight: 200;
+  line-height: 1;
+}
+
+.nav-drawer a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 300;
+  color: var(--obsidian);
+  letter-spacing: 0.02em;
+  border-bottom: 0.5px solid rgba(26,26,24,0.1);
+  padding: 16px 0;
+  transition: letter-spacing 0.3s;
+}
+
+.nav-drawer a:hover { letter-spacing: 0.06em; }
+
+/* ═══════════════════════════════════════
+   CART DRAWER
+═══════════════════════════════════════ */
+.cart-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,26,24,0.4);
+  z-index: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+.cart-drawer-overlay.open { opacity: 1; pointer-events: all; }
+
+.cart-drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 420px;
+  max-width: 92vw;
+  background: var(--linen);
+  z-index: 501;
+  transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(0.76,0,0.24,1);
+  display: flex;
+  flex-direction: column;
+  border-left: 0.5px solid rgba(26,26,24,0.12);
+}
+
+.cart-drawer.open { transform: translateX(0); }
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 32px;
+  border-bottom: 0.5px solid rgba(26,26,24,0.1);
+}
+
+.drawer-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 300;
+}
+
+.drawer-close {
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: var(--slate);
+  font-weight: 200;
+  line-height: 1;
+}
+
+.drawer-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.drawer-item {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 16px;
+  align-items: start;
+  padding: 20px 32px;
+  border-bottom: 0.5px solid rgba(26,26,24,0.07);
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.drawer-item-img {
+  background: var(--parchment);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drawer-item-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.drawer-item-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-weight: 400;
+  margin-bottom: 3px;
+}
+
+.drawer-item-variant {
+  font-size: 10px;
+  color: var(--slate);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.drawer-item-qty {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 0.5px solid rgba(26,26,24,0.15);
+  width: fit-content;
+}
+
+.dqty-btn {
+  width: 26px;
+  height: 26px;
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  color: var(--obsidian);
+  font-weight: 200;
+}
+
+.dqty-val {
+  width: 26px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 300;
+  border-left: 0.5px solid rgba(26,26,24,0.1);
+  border-right: 0.5px solid rgba(26,26,24,0.1);
+  line-height: 26px;
+}
+
+.drawer-item-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 300;
+  white-space: nowrap;
+}
+
+.drawer-footer {
+  padding: 24px 32px;
+  border-top: 0.5px solid rgba(26,26,24,0.1);
+}
+
+.drawer-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 20px;
+}
+
+.drawer-total-label {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 300;
+}
+
+.drawer-total-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 300;
+}
+
+.btn-checkout-full {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  background: var(--obsidian);
+  color: var(--linen);
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 300;
+  transition: opacity 0.2s;
+  text-align: center;
+  margin-bottom: 10px;
+  border-radius: 0;
+}
+
+.btn-checkout-full:hover { opacity: 0.85; }
+
+.drawer-continue {
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 300;
+  padding-top: 8px;
+  border-top: 0.5px solid rgba(26,26,24,0.08);
+  cursor: none;
+}
+
+/* ═══════════════════════════════════════
+   PAGE MANAGEMENT
+═══════════════════════════════════════ */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ═══════════════════════════════════════
+   ── HOMEPAGE ──
+═══════════════════════════════════════ */
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 600px;
+}
+
+.hero-visual {
+  position: relative;
+  overflow: hidden;
+  min-height: 420px;
+}
+
+.hero-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.04);
+  animation: kenBurns 10s ease-in-out infinite alternate;
+}
+
+@keyframes kenBurns {
+  from { transform: scale(1.04) translate(0,0); }
+  to   { transform: scale(1.08) translate(-1%,1%); }
+}
+
+.hero-visual-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(26,26,24,0.06);
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 72px 64px;
+  background: var(--linen);
+}
+
+.hero-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--slate);
+  margin-bottom: 28px;
+  font-weight: 300;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.2s forwards;
+}
+
+.hero-headline {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 52px;
+  line-height: 1.05;
+  color: var(--obsidian);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.4s forwards;
+}
+
+.hero-headline em { font-style: italic; color: var(--slate); }
+
+.hero-body {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--slate);
+  line-height: 1.9;
+  margin-bottom: 48px;
+  max-width: 340px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.6s forwards;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.8s forwards;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Section */
+.section { padding: 80px 48px; }
+.section-sm { padding: 60px 48px; }
+
+.section-header { margin-bottom: 48px; }
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 36px;
+  color: var(--obsidian);
+  margin-top: 10px;
+  line-height: 1.15;
+}
+
+/* Product grid */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+}
+
+.product-card {
+  cursor: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.product-img {
+  background: var(--parchment);
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  position: relative;
+}
+
+.product-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.4,0,0.2,1);
+}
+
+.product-card:hover .product-img img { transform: scale(1.05); }
+
+.product-hover-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(26,26,24,0.88);
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.product-card:hover .product-hover-overlay { opacity: 1; transform: translateY(0); }
+
+.overlay-label {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--linen);
+  font-weight: 300;
+}
+
+.product-badge {
+  position: absolute;
+  top: 14px; left: 14px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  background: var(--linen);
+  color: var(--obsidian);
+  font-weight: 300;
+  z-index: 1;
+}
+
+.product-info { padding: 16px 0 28px; }
+
+.product-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--obsidian);
+  margin-bottom: 4px;
+}
+
+.product-material {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--slate);
+  font-weight: 300;
+  margin-bottom: 6px;
+}
+
+.product-price {
+  font-size: 12px;
+  color: var(--charcoal);
+  font-weight: 300;
+  letter-spacing: 0.08em;
+}
+
+.section-footer { text-align: center; margin-top: 56px; }
+
+/* Story */
+.story-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--parchment);
+}
+
+.story-text {
+  padding: 80px 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.story-pull {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: 26px;
+  line-height: 1.45;
+  color: var(--charcoal);
+  margin: 14px 0 28px;
+}
+
+.story-body {
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 2;
+  color: var(--slate);
+  margin-bottom: 32px;
+}
+
+.story-visual {
+  overflow: hidden;
+  min-height: 440px;
+  position: relative;
+}
+
+.story-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Materials */
+.materials-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: rgba(26,26,24,0.1);
+}
+
+.material-item {
+  background: var(--linen);
+  padding: 48px 40px;
+}
+
+.material-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 44px;
+  font-weight: 300;
+  color: rgba(26,26,24,0.08);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.material-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 300;
+  color: var(--obsidian);
+  margin-bottom: 6px;
+}
+
+.material-origin {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sand);
+  font-weight: 300;
+  margin-bottom: 16px;
+}
+
+.material-desc {
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--slate);
+}
+
+/* Newsletter */
+.newsletter-section {
+  background: var(--obsidian);
+  padding: 90px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 28px;
+}
+
+.nl-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 36px;
+  color: var(--linen);
+  max-width: 500px;
+  line-height: 1.25;
+}
+
+.nl-form { display: flex; width: 100%; max-width: 420px; }
+
+.nl-input {
+  flex: 1;
+  padding: 14px 16px;
+  background: transparent;
+  border: 0.5px solid rgba(245,243,239,0.3);
+  color: var(--linen);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  font-size: 12px;
+  outline: none;
+  border-radius: 0;
+  transition: border-color 0.2s;
+}
+
+.nl-input:focus { border-color: rgba(245,243,239,0.7); }
+.nl-input::placeholder { color: rgba(245,243,239,0.35); }
+
+.nl-submit {
+  padding: 14px 24px;
+  background: var(--linen);
+  color: var(--obsidian);
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 300;
+  white-space: nowrap;
+  border-radius: 0;
+  transition: background 0.2s, color 0.2s;
+}
+
+.nl-submit:hover { background: var(--sand); }
+
+/* Footer */
+.footer {
+  background: var(--linen);
+  border-top: 0.5px solid rgba(26,26,24,0.12);
+  padding: 56px 48px 32px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 48px;
+}
+
+.footer-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 20px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.footer-tagline {
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--slate);
+  line-height: 1.7;
+}
+
+.footer-col-title {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+  font-weight: 300;
+  margin-bottom: 18px;
+}
+
+.footer-links { display: flex; flex-direction: column; gap: 10px; }
+
+.footer-links a {
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--slate);
+  transition: color 0.2s, padding-left 0.2s;
+}
+
+.footer-links a:hover { color: var(--obsidian); padding-left: 6px; }
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 24px;
+  border-top: 0.5px solid rgba(26,26,24,0.1);
+}
+
+.footer-copy {
+  font-size: 10px;
+  color: var(--slate);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+
+/* ═══════════════════════════════════════
+   ── COLLECTION PAGE ──
+═══════════════════════════════════════ */
+
+.col-page-header {
+  padding: 56px 48px 32px;
+  border-bottom: 0.5px solid rgba(26,26,24,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.col-page-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 44px;
+  color: var(--obsidian);
+  margin-top: 10px;
+}
+
+.col-count {
+  font-size: 11px;
+  color: var(--slate);
+  font-weight: 300;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  padding: 0 48px;
+  border-bottom: 0.5px solid rgba(26,26,24,0.1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filter-bar::-webkit-scrollbar { display: none; }
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  padding: 16px 0;
+  margin-right: 40px;
+  flex-shrink: 0;
+}
+
+.filter-label {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 300;
+  margin-right: 14px;
+  white-space: nowrap;
+}
+
+.filter-chip {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 6px 16px;
+  border: 0.5px solid rgba(26,26,24,0.18);
+  color: var(--charcoal);
+  font-weight: 300;
+  margin-right: 6px;
+  white-space: nowrap;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  border-radius: 0;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.filter-chip.active,
+.filter-chip:hover { background: var(--obsidian); color: var(--linen); border-color: var(--obsidian); }
+
+.sort-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 48px;
+  border-bottom: 0.5px solid rgba(26,26,24,0.07);
+}
+
+.sort-label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 300;
+}
+
+.col-product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+  padding: var(--gap);
+}
+
+.editorial-break {
+  grid-column: 1 / -1;
+  background: var(--obsidian);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 60px 80px;
+  gap: 40px;
+}
+
+.eb-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--slate);
+  margin-bottom: 14px;
+  font-weight: 300;
+}
+
+.eb-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 32px;
+  color: var(--linen);
+  max-width: 360px;
+  line-height: 1.25;
+}
+
+.load-more-wrap { text-align: center; padding: 64px 48px; }
+
+/* ═══════════════════════════════════════
+   ── PRODUCT PAGE ──
+═══════════════════════════════════════ */
+
+.breadcrumb {
+  padding: 14px 48px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--slate);
+  font-weight: 300;
+  border-bottom: 0.5px solid rgba(26,26,24,0.07);
+}
+
+.breadcrumb span { color: var(--obsidian); }
+
+.product-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: var(--gap);
+  padding: var(--gap);
+  background: rgba(26,26,24,0.05);
+  position: sticky;
+  top: 70px;
+  align-self: start;
+}
+
+.thumb-strip { display: flex; flex-direction: column; gap: var(--gap); }
+
+.thumb {
+  background: var(--parchment);
+  aspect-ratio: 1;
+  overflow: hidden;
+  cursor: none;
+  border: 1.5px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb.active, .thumb:hover { border-color: var(--obsidian); }
+
+.gallery-main-img {
+  background: var(--parchment);
+  position: relative;
+  min-height: 560px;
+  overflow: hidden;
+}
+
+.gallery-main-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.3s;
+}
+
+.gallery-nav {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 6px;
+}
+
+.gallery-nav-btn {
+  width: 34px;
+  height: 34px;
+  background: var(--linen);
+  border: 0.5px solid rgba(26,26,24,0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--obsidian);
+  font-weight: 300;
+  transition: background 0.2s;
+}
+
+.gallery-nav-btn:hover { background: var(--obsidian); color: var(--linen); }
+
+/* Product panel */
+.product-panel {
+  padding: 56px 56px 56px 64px;
+  border-left: 0.5px solid rgba(26,26,24,0.08);
+}
+
+.p-badge {
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border: 0.5px solid var(--sand);
+  color: var(--sand);
+  font-weight: 300;
+  margin-bottom: 20px;
+}
+
+.p-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 42px;
+  color: var(--obsidian);
+  line-height: 1.05;
+  margin-bottom: 8px;
+}
+
+.p-subtitle {
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--slate);
+  margin-bottom: 24px;
+}
+
+.p-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--obsidian);
+  margin-bottom: 32px;
+}
+
+.p-divider { border: none; border-top: 0.5px solid rgba(26,26,24,0.1); margin: 0 0 28px; }
+
+.variant-label {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 300;
+  margin-bottom: 12px;
+}
+
+.swatch-row { display: flex; gap: 8px; margin-bottom: 26px; }
+
+.swatch {
+  width: 32px;
+  height: 32px;
+  position: relative;
+  transition: transform 0.2s;
+}
+
+.swatch::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 0.5px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.swatch.active::after, .swatch:hover::after { border-color: var(--obsidian); }
+.swatch:hover { transform: scale(1.08); }
+
+.add-to-cart-row { display: flex; gap: 0; margin-bottom: 16px; }
+
+.qty-ctrl {
+  display: flex;
+  align-items: center;
+  border: 0.5px solid rgba(26,26,24,0.18);
+}
+
+.qty-btn {
+  width: 40px;
+  height: 50px;
+  background: transparent;
+  border: none;
+  font-size: 16px;
+  color: var(--obsidian);
+  font-weight: 300;
+  transition: background 0.15s;
+}
+
+.qty-btn:hover { background: var(--parchment); }
+
+.qty-display {
+  width: 40px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--obsidian);
+  border-left: 0.5px solid rgba(26,26,24,0.1);
+  border-right: 0.5px solid rgba(26,26,24,0.1);
+  line-height: 50px;
+}
+
+.btn-add-cart {
+  flex: 1;
+  height: 50px;
+  background: var(--obsidian);
+  color: var(--linen);
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 300;
+  transition: background 0.3s, letter-spacing 0.3s;
+  border-radius: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-add-cart.added { background: #3d6b40; }
+
+.delivery-note {
+  font-size: 11px;
+  font-weight: 300;
+  color: var(--slate);
+  margin-bottom: 28px;
+}
+
+.delivery-note strong { color: var(--obsidian); font-weight: 400; }
+
+/* Accordion */
+.accordion-item { border-top: 0.5px solid rgba(26,26,24,0.12); }
+.accordion-item:last-child { border-bottom: 0.5px solid rgba(26,26,24,0.12); }
+
+.accordion-trigger {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  background: none;
+  border: none;
+  text-align: left;
+}
+
+.accordion-title {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--obsidian);
+  font-weight: 300;
+}
+
+.accordion-icon {
+  font-size: 18px;
+  color: var(--slate);
+  font-weight: 200;
+  transition: transform 0.3s;
+  display: block;
+  width: 18px;
+  text-align: center;
+}
+
+.accordion-item.open .accordion-icon { transform: rotate(45deg); }
+
+.accordion-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), padding 0.3s;
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 1.9;
+  color: var(--slate);
+  padding: 0;
+}
+
+.accordion-item.open .accordion-body {
+  max-height: 300px;
+  padding-bottom: 16px;
+}
+
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+.spec-row { font-size: 11px; font-weight: 300; color: var(--slate); }
+.spec-row strong { color: var(--charcoal); font-weight: 300; }
+
+/* Related */
+.related-section { padding: 64px 48px; border-top: 0.5px solid rgba(26,26,24,0.1); }
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+  margin-top: 32px;
+}
+
+.related-item { cursor: none; }
+
+.related-img {
+  background: var(--parchment);
+  aspect-ratio: 1;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.related-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s;
+}
+
+.related-item:hover .related-img img { transform: scale(1.05); }
+
+.related-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--obsidian);
+  margin-bottom: 4px;
+}
+
+.related-price { font-size: 11px; color: var(--slate); font-weight: 300; }
+
+/* ═══════════════════════════════════════
+   ── ABOUT PAGE ──
+═══════════════════════════════════════ */
+
+.about-hero {
+  background: var(--obsidian);
+  padding: 100px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.about-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1400&q=60') center/cover;
+  opacity: 0.12;
+}
+
+.about-hero > * { position: relative; z-index: 1; }
+
+.about-hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 60px;
+  color: var(--linen);
+  line-height: 1.05;
+  max-width: 680px;
+}
+
+.about-hero-title em { font-style: italic; color: var(--sand); }
+
+.about-hero-sub {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--slate);
+  max-width: 480px;
+  line-height: 2;
+}
+
+.about-story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.about-story-text {
+  padding: 80px 64px 80px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.about-story-text p {
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 2;
+  color: var(--slate);
+  margin-bottom: 18px;
+}
+
+.about-story-visual {
+  overflow: hidden;
+  min-height: 480px;
+}
+
+.about-story-visual img { width: 100%; height: 100%; object-fit: cover; }
+
+.pull-quote {
+  background: var(--parchment);
+  padding: 80px 100px;
+  text-align: center;
+}
+
+.pq-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: 34px;
+  color: var(--charcoal);
+  line-height: 1.5;
+  max-width: 680px;
+  margin: 0 auto 20px;
+}
+
+.pq-attr {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 300;
+}
+
+.makers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+  margin-top: 40px;
+}
+
+.maker-card { background: var(--linen); overflow: hidden; }
+
+.maker-img {
+  aspect-ratio: 4/5;
+  overflow: hidden;
+}
+
+.maker-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s;
+}
+
+.maker-card:hover .maker-img img { transform: scale(1.04); }
+
+.maker-info { padding: 20px 0 32px; }
+
+.maker-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 400;
+  margin-bottom: 4px;
+}
+
+.maker-location {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sand);
+  font-weight: 300;
+  margin-bottom: 12px;
+}
+
+.maker-bio { font-size: 12px; font-weight: 300; line-height: 1.8; color: var(--slate); }
+
+.values-section { background: var(--obsidian); padding: 80px 48px; }
+
+.values-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 36px;
+  color: var(--linen);
+  margin-bottom: 56px;
+}
+
+.values-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; }
+
+.value-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 48px;
+  font-weight: 300;
+  color: rgba(245,243,239,0.08);
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.value-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--linen);
+  margin-bottom: 10px;
+}
+
+.value-desc { font-size: 12px; font-weight: 300; line-height: 1.8; color: var(--slate); }
+
+.press-section { padding: 56px 48px; border-top: 0.5px solid rgba(26,26,24,0.08); }
+
+.press-title {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 300;
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.press-logos { display: flex; border: 0.5px solid rgba(26,26,24,0.1); overflow: hidden; }
+
+.press-logo {
+  flex: 1;
+  padding: 22px;
+  border-right: 0.5px solid rgba(26,26,24,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-weight: 300;
+  color: rgba(26,26,24,0.22);
+  letter-spacing: 0.1em;
+  transition: color 0.3s;
+}
+
+.press-logo:hover { color: var(--obsidian); }
+.press-logo:last-child { border-right: none; }
+
+.about-cta { background: var(--parchment); padding: 80px 48px; text-align: center; }
+
+.about-cta-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 44px;
+  margin-bottom: 32px;
+  line-height: 1.2;
+}
+
+/* ═══════════════════════════════════════
+   MINI FOOTER
+═══════════════════════════════════════ */
+.footer-mini {
+  background: var(--linen);
+  border-top: 0.5px solid rgba(26,26,24,0.12);
+  padding: 22px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ═══════════════════════════════════════
+   ACCESSIBILITY
+═══════════════════════════════════════ */
+*:focus-visible {
+  outline: 2px solid var(--sand);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ═══════════════════════════════════════
+   TOAST NOTIFICATION
+═══════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--obsidian);
+  color: var(--linen);
+  padding: 14px 28px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 300;
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 9000;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE — TABLET (≤900px)
+═══════════════════════════════════════ */
+@media (max-width: 900px) {
+  .nav { padding: 18px 24px; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+
+  .hero { grid-template-columns: 1fr; }
+  .hero-visual { min-height: 320px; }
+  .hero-content { padding: 48px 32px; }
+  .hero-headline { font-size: 40px; }
+
+  .section { padding: 56px 32px; }
+  .section-sm { padding: 48px 32px; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); }
+  .col-product-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .story-section { grid-template-columns: 1fr; }
+  .story-text { padding: 56px 32px; }
+  .story-visual { min-height: 280px; }
+
+  .materials-strip { grid-template-columns: 1fr; }
+
+  .col-page-header { padding: 40px 24px 24px; }
+  .filter-bar { padding: 0 24px; }
+  .sort-bar { padding: 12px 24px; }
+
+  .product-layout { grid-template-columns: 1fr; }
+  .gallery { grid-template-columns: 60px 1fr; position: static; }
+  .product-panel { padding: 36px 32px; border-left: none; border-top: 0.5px solid rgba(26,26,24,0.1); }
+
+  .about-story { grid-template-columns: 1fr; }
+  .about-story-text { padding: 56px 32px; }
+  .about-hero { padding: 72px 32px; }
+  .about-hero-title { font-size: 44px; }
+
+  .values-grid { grid-template-columns: repeat(2, 1fr); }
+  .press-logos { flex-wrap: wrap; }
+  .press-logo { min-width: 33%; border-bottom: 0.5px solid rgba(26,26,24,0.1); }
+
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .editorial-break { padding: 48px 40px; flex-direction: column; align-items: flex-start; }
+  .related-grid { grid-template-columns: repeat(2, 1fr); }
+  .makers-grid { grid-template-columns: 1fr; }
+  .pull-quote { padding: 60px 40px; }
+  .pq-text { font-size: 26px; }
+  .footer-mini { padding: 18px 24px; flex-direction: column; gap: 8px; text-align: center; }
+  .gallery-main-img { min-height: 360px; }
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE — MOBILE (≤600px)
+═══════════════════════════════════════ */
+@media (max-width: 600px) {
+  .nav { padding: 16px 20px; }
+  .announce-bar { font-size: 9px; }
+
+  .hero-content { padding: 40px 20px; }
+  .hero-headline { font-size: 34px; }
+  .hero-body { font-size: 12px; margin-bottom: 32px; max-width: 100%; }
+  .hero-actions { flex-direction: column; align-items: flex-start; gap: 16px; }
+
+  .section { padding: 44px 20px; }
+  .section-title { font-size: 28px; }
+  .product-grid { grid-template-columns: 1fr; }
+  .col-product-grid { grid-template-columns: 1fr 1fr; }
+
+  .story-text { padding: 44px 20px; }
+  .story-pull { font-size: 22px; }
+  .material-item { padding: 36px 24px; }
+
+  .newsletter-section { padding: 64px 20px; }
+  .nl-title { font-size: 28px; }
+  .nl-form { flex-direction: column; }
+
+  .footer { padding: 40px 20px 24px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+  .footer-mini { padding: 16px 20px; flex-direction: column; gap: 6px; text-align: center; }
+
+  .col-page-header { padding: 32px 20px 20px; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .col-page-title { font-size: 36px; }
+  .filter-bar { padding: 0 20px; }
+  .sort-bar { padding: 12px 20px; }
+  .load-more-wrap { padding: 44px 20px; }
+
+  .breadcrumb { padding: 12px 20px; }
+  .gallery { grid-template-columns: 56px 1fr; }
+  .product-panel { padding: 28px 20px; }
+  .p-title { font-size: 34px; }
+  .p-price { font-size: 24px; }
+  .related-section { padding: 44px 20px; }
+  .related-grid { grid-template-columns: 1fr 1fr; }
+
+  .about-hero { padding: 64px 20px; }
+  .about-hero-title { font-size: 34px; }
+  .about-story-text { padding: 44px 20px; }
+  .pull-quote { padding: 56px 20px; }
+  .pq-text { font-size: 22px; }
+  .values-section { padding: 56px 20px; }
+  .values-grid { grid-template-columns: 1fr; gap: 32px; }
+  .values-title { font-size: 28px; margin-bottom: 36px; }
+  .press-section { padding: 44px 20px; }
+  .press-logos { flex-direction: column; }
+  .press-logo { border-right: none; border-bottom: 0.5px solid rgba(26,26,24,0.1); }
+  .about-cta { padding: 64px 20px; }
+  .about-cta-title { font-size: 34px; }
+  .makers-grid { grid-template-columns: 1fr; }
+  .editorial-break { padding: 44px 20px; }
+  .eb-title { font-size: 26px; }
+  .cart-drawer { width: 100%; }
+}
+
+/* ═══════════════════════════════════════
+   CHECKOUT MODAL
+═══════════════════════════════════════ */
+.checkout-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,26,24,0.55);
+  z-index: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  padding: 20px;
+}
+
+.checkout-modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.checkout-modal {
+  background: var(--linen);
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: translateY(24px);
+  transition: transform 0.4s cubic-bezier(0.76,0,0.24,1);
+}
+
+.checkout-modal-overlay.open .checkout-modal { transform: translateY(0); }
+
+.co-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 32px;
+  border-bottom: 0.5px solid rgba(26,26,24,0.1);
+}
+
+.co-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 300;
+}
+
+.co-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--slate);
+  font-weight: 200;
+  line-height: 1;
+}
+
+.co-body { padding: 32px; }
+
+.co-section-title {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 300;
+  margin-bottom: 16px;
+}
+
+.co-field {
+  margin-bottom: 16px;
+}
+
+.co-label {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 300;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.co-input {
+  width: 100%;
+  padding: 12px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 0.5px solid rgba(26,26,24,0.25);
+  color: var(--obsidian);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  font-size: 13px;
+  outline: none;
+  border-radius: 0;
+  transition: border-color 0.2s;
+}
+
+.co-input:focus { border-bottom-color: var(--obsidian); }
+.co-input::placeholder { color: var(--slate); }
+
+.co-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.co-divider { border: none; border-top: 0.5px solid rgba(26,26,24,0.08); margin: 24px 0; }
+
+.co-order-summary { background: var(--parchment); padding: 20px 24px; margin-bottom: 24px; }
+
+.co-order-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--charcoal);
+}
+
+.co-order-row:last-child { margin-bottom: 0; font-weight: 400; font-size: 13px; }
+.co-order-row:last-child .co-total-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 300;
+}
+
+.co-order-row .co-free { color: #3d6b40; }
+
+.co-submit {
+  width: 100%;
+  padding: 17px;
+  background: var(--obsidian);
+  color: var(--linen);
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 300;
+  border-radius: 0;
+  transition: opacity 0.2s;
+}
+
+.co-submit:hover { opacity: 0.85; }
+
+.co-trust {
+  text-align: center;
+  font-size: 10px;
+  color: var(--slate);
+  font-weight: 300;
+  margin-top: 12px;
+  letter-spacing: 0.04em;
+}
+
+.co-steps {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 28px;
+}
+
+.co-step {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 300;
+  padding: 8px 20px;
+  border-bottom: 0.5px solid rgba(26,26,24,0.1);
+  position: relative;
+}
+
+.co-step.active {
+  color: var(--obsidian);
+  border-bottom: 1.5px solid var(--obsidian);
+}
+
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+
+<!-- Page transition curtain -->
+<div class="page-curtain" id="curtain" aria-hidden="true"></div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Checkout Modal -->
+<div class="checkout-modal-overlay" id="checkoutOverlay" role="dialog" aria-modal="true" aria-label="Checkout">
+  <div class="checkout-modal">
+    <div class="co-header">
+      <div class="co-title">Checkout</div>
+      <button class="co-close" onclick="closeCheckout()" aria-label="Close checkout">×</button>
+    </div>
+    <div class="co-body">
+      <div class="co-steps">
+        <div class="co-step active">Delivery</div>
+        <div class="co-step">Payment</div>
+        <div class="co-step">Review</div>
+      </div>
+
+      <!-- Order summary -->
+      <div class="co-order-summary">
+        <div class="co-order-row"><span>Koto Lounge Chair × 1</span><span>€ 1,240</span></div>
+        <div class="co-order-row"><span>Noa Floor Lamp × 1</span><span>€ 680</span></div>
+        <div class="co-order-row"><span>Shipping</span><span class="co-free">Complimentary</span></div>
+        <div class="co-order-row"><span>Tax (20%)</span><span>€ 384</span></div>
+        <div style="border-top:0.5px solid rgba(26,26,24,0.12);margin:12px 0;"></div>
+        <div class="co-order-row"><span>Total</span><span class="co-total-val">€ 2,304</span></div>
+      </div>
+
+      <!-- Delivery form -->
+      <div class="co-section-title">Delivery Information</div>
+      <div class="co-row">
+        <div class="co-field">
+          <label class="co-label" for="co-first">First name</label>
+          <input class="co-input" id="co-first" type="text" placeholder="Clara" autocomplete="given-name">
+        </div>
+        <div class="co-field">
+          <label class="co-label" for="co-last">Last name</label>
+          <input class="co-input" id="co-last" type="text" placeholder="Voss" autocomplete="family-name">
+        </div>
+      </div>
+      <div class="co-field">
+        <label class="co-label" for="co-email">Email</label>
+        <input class="co-input" id="co-email" type="email" placeholder="clara@example.com" autocomplete="email">
+      </div>
+      <div class="co-field">
+        <label class="co-label" for="co-address">Street address</label>
+        <input class="co-input" id="co-address" type="text" placeholder="Prinsengracht 263" autocomplete="street-address">
+      </div>
+      <div class="co-row">
+        <div class="co-field">
+          <label class="co-label" for="co-city">City</label>
+          <input class="co-input" id="co-city" type="text" placeholder="Amsterdam" autocomplete="address-level2">
+        </div>
+        <div class="co-field">
+          <label class="co-label" for="co-postal">Postal code</label>
+          <input class="co-input" id="co-postal" type="text" placeholder="1016 GV" autocomplete="postal-code">
+        </div>
+      </div>
+      <div class="co-field">
+        <label class="co-label" for="co-country">Country</label>
+        <input class="co-input" id="co-country" type="text" placeholder="Netherlands" autocomplete="country-name">
+      </div>
+
+      <hr class="co-divider">
+
+      <button class="co-submit" onclick="submitCheckout()">Continue to Payment</button>
+      <div class="co-trust">SSL encrypted · Your information is never stored</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     CART DRAWER
+══════════════════════════════════ -->
+<div class="cart-drawer-overlay" id="cartOverlay" onclick="closeCart()" role="presentation"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart">
+  <div class="drawer-header">
+    <div class="drawer-title">Cart</div>
+    <button class="drawer-close" onclick="closeCart()" aria-label="Close cart">×</button>
+  </div>
+  <div class="drawer-items" id="drawerItems">
+    <div class="drawer-item">
+      <div class="drawer-item-img">
+        <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=160&q=70" alt="Koto Lounge Chair" loading="lazy">
+      </div>
+      <div>
+        <div class="drawer-item-name">Koto Lounge Chair</div>
+        <div class="drawer-item-variant">Natural Linen · Walnut</div>
+        <div class="drawer-item-qty">
+          <button class="dqty-btn" aria-label="Decrease quantity">−</button>
+          <div class="dqty-val">1</div>
+          <button class="dqty-btn" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+      <div class="drawer-item-price">€ 1,240</div>
+    </div>
+    <div class="drawer-item">
+      <div class="drawer-item-img">
+        <img src="https://images.unsplash.com/photo-1563461660947-507ef49e9c47?w=160&q=70" alt="Noa Floor Lamp" loading="lazy">
+      </div>
+      <div>
+        <div class="drawer-item-name">Noa Floor Lamp</div>
+        <div class="drawer-item-variant">Oak · Linen shade</div>
+        <div class="drawer-item-qty">
+          <button class="dqty-btn" aria-label="Decrease quantity">−</button>
+          <div class="dqty-val">1</div>
+          <button class="dqty-btn" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+      <div class="drawer-item-price">€ 680</div>
+    </div>
+  </div>
+  <div class="drawer-footer">
+    <div class="drawer-total-row">
+      <div class="drawer-total-label">Total</div>
+      <div class="drawer-total-val">€ 1,920</div>
+    </div>
+    <button class="btn-checkout-full" onclick="openCheckout()">Proceed to Checkout</button>
+    <div class="drawer-continue" onclick="closeCart(); showPage('collection');">Continue Shopping</div>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════
+     ANNOUNCE + NAV
+══════════════════════════════════ -->
+<div class="announce-bar" role="marquee" aria-label="Promotions">
+  <span class="announce-inner">
+    Complimentary shipping on orders over €500 &nbsp;&nbsp;·&nbsp;&nbsp; New arrivals now in collection &nbsp;&nbsp;·&nbsp;&nbsp; White-glove delivery included &nbsp;&nbsp;·&nbsp;&nbsp; Made to order — 4 to 6 weeks &nbsp;&nbsp;·&nbsp;&nbsp; Complimentary shipping on orders over €500 &nbsp;&nbsp;·&nbsp;&nbsp; New arrivals now in collection &nbsp;&nbsp;·&nbsp;&nbsp; White-glove delivery included &nbsp;&nbsp;·&nbsp;&nbsp; Made to order — 4 to 6 weeks &nbsp;&nbsp;·&nbsp;&nbsp;
+  </span>
+</div>
+
+<nav class="nav" id="mainNav" role="navigation" aria-label="Main navigation">
+  <div class="nav-logo" onclick="navigate('home')" role="link" tabindex="0" aria-label="Forma home">Forma</div>
+  <ul class="nav-links" role="list">
+    <li><a href="#" onclick="navigate('home');return false;" id="nav-home" class="active" aria-current="page">Home</a></li>
+    <li><a href="#" onclick="navigate('collection');return false;" id="nav-collection">Collection</a></li>
+    <li><a href="#" onclick="navigate('about');return false;" id="nav-about">About</a></li>
+    <li><a href="#" onclick="navigate('journal');return false;" id="nav-journal">Journal</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="openCart()" aria-label="Open cart, 2 items">
+      Cart <div class="cart-count" id="cartCount" aria-live="polite">2</div>
+    </button>
+    <button class="hamburger" id="hamburger" onclick="toggleDrawer()" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile nav drawer -->
+<div class="nav-drawer" id="navDrawer" role="dialog" aria-label="Navigation menu" aria-modal="true">
+  <button class="nav-drawer-close" onclick="toggleDrawer()" aria-label="Close menu">×</button>
+  <a href="#" onclick="navigate('home');toggleDrawer();return false;">Home</a>
+  <a href="#" onclick="navigate('collection');toggleDrawer();return false;">Collection</a>
+  <a href="#" onclick="navigate('about');toggleDrawer();return false;">About</a>
+  <a href="#" onclick="navigate('journal');toggleDrawer();return false;">Journal</a>
+</div>
+
+
+<!-- ══════════════════════════════════
+     PAGE: HOME
+══════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <div class="hero">
+    <div class="hero-visual">
+      <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=900&q=80" alt="Forma — a beautifully designed living room with luxury furniture" loading="eager">
+      <div class="hero-visual-overlay"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Forma — Autumn Collection 2025</div>
+      <h1 class="hero-headline">Objects<br>made to<br><em>outlive</em><br>the moment.</h1>
+      <p class="hero-body">We source furniture and objects from small European studios. Each piece is chosen for its material honesty, quiet confidence, and capacity to age with grace.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="navigate('collection')"><span>Explore Collection</span></button>
+        <button class="btn-text" onclick="navigate('about')">Our Story</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header reveal">
+      <span class="eyebrow">Featured — Autumn 2025</span>
+      <div class="section-title">New Arrivals</div>
+    </div>
+    <div class="product-grid">
+      <div class="product-card reveal reveal-delay-1" onclick="navigate('product')" role="article" tabindex="0" aria-label="Koto Lounge Chair, €1,240">
+        <div class="product-img">
+          <div class="product-badge" aria-label="New arrival">New</div>
+          <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=75" alt="Koto Lounge Chair in natural linen with walnut frame" loading="lazy">
+          <div class="product-hover-overlay" aria-hidden="true">
+            <span class="overlay-label">Quick Add</span>
+            <span class="overlay-label">→</span>
+          </div>
+        </div>
+        <div class="product-info">
+          <div class="product-name">Koto Lounge Chair</div>
+          <div class="product-material">Natural linen · Walnut frame</div>
+          <div class="product-price">€ 1,240</div>
+        </div>
+      </div>
+      <div class="product-card reveal reveal-delay-2" onclick="navigate('product')" role="article" tabindex="0" aria-label="Noa Floor Lamp, €680">
+        <div class="product-img">
+          <img src="https://images.unsplash.com/photo-1563461660947-507ef49e9c47?w=600&q=75" alt="Noa Floor Lamp in hand-turned oak with linen shade" loading="lazy">
+          <div class="product-hover-overlay" aria-hidden="true">
+            <span class="overlay-label">Quick Add</span>
+            <span class="overlay-label">→</span>
+          </div>
+        </div>
+        <div class="product-info">
+          <div class="product-name">Noa Floor Lamp</div>
+          <div class="product-material">Hand-turned oak · Linen shade</div>
+          <div class="product-price">€ 680</div>
+        </div>
+      </div>
+      <div class="product-card reveal reveal-delay-3" onclick="navigate('product')" role="article" tabindex="0" aria-label="Seno Sideboard, €2,800">
+        <div class="product-img">
+          <img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=600&q=75" alt="Seno Sideboard in white oak with brass handles" loading="lazy">
+          <div class="product-hover-overlay" aria-hidden="true">
+            <span class="overlay-label">Quick Add</span>
+            <span class="overlay-label">→</span>
+          </div>
+        </div>
+        <div class="product-info">
+          <div class="product-name">Seno Sideboard</div>
+          <div class="product-material">White oak · Brass handles</div>
+          <div class="product-price">€ 2,800</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-footer reveal">
+      <button class="btn-outline" onclick="navigate('collection')">View All 48 Pieces</button>
+    </div>
+  </div>
+
+  <div class="story-section">
+    <div class="story-text reveal">
+      <span class="eyebrow">The Forma Philosophy</span>
+      <div class="story-pull">"We believe that the best objects ask nothing of you — they simply belong."</div>
+      <p class="story-body">Founded in 2019, Forma was born from a dissatisfaction with furniture that performs rather than endures. We travel to small studios across Scandinavia and Southern Europe, working directly with makers who share an obsession with process and material.<br><br>Every object in our collection has been lived with. Touched. Questioned. We only carry what we would keep.</p>
+      <button class="btn-text" onclick="navigate('about')">Read Our Story</button>
+    </div>
+    <div class="story-visual">
+      <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=800&q=75" alt="A serene, beautifully lit workshop interior" loading="lazy">
+    </div>
+  </div>
+
+  <div class="section" style="padding-left:0;padding-right:0;padding-top:0;">
+    <div style="padding:60px 48px 36px;" class="reveal">
+      <span class="eyebrow">Material Honesty</span>
+      <div class="section-title">What we work with.</div>
+    </div>
+    <div class="materials-strip">
+      <div class="material-item reveal">
+        <div class="material-num">01</div>
+        <div class="material-name">White Oak</div>
+        <div class="material-origin">Sourced · Northern Europe</div>
+        <div class="material-desc">Slow-grown and dense, white oak develops a silver patina over decades. It is the backbone of our furniture program — honest, structural, quietly beautiful.</div>
+      </div>
+      <div class="material-item reveal reveal-delay-1">
+        <div class="material-num">02</div>
+        <div class="material-name">Portuguese Linen</div>
+        <div class="material-origin">Woven · Alentejo, Portugal</div>
+        <div class="material-desc">Woven from long-staple flax, our linens soften with each wash and grow more beautiful with use. We work with two family mills weaving since the 1930s.</div>
+      </div>
+      <div class="material-item reveal reveal-delay-2">
+        <div class="material-num">03</div>
+        <div class="material-name">Honed Marble</div>
+        <div class="material-origin">Quarried · Carrara, Italy</div>
+        <div class="material-desc">We use marble sparingly — only where its thermal weight and geological permanence makes sense. Each slab is unique. We photograph and number every piece.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="newsletter-section">
+    <span class="eyebrow" style="color:var(--slate);" class="reveal">Stay Informed</span>
+    <div class="nl-title reveal">New arrivals, studio visits, and the occasional essay on how we live.</div>
+    <form class="nl-form reveal" onsubmit="handleNewsletter(event)" novalidate>
+      <label class="sr-only" for="nl-email">Email address</label>
+      <input class="nl-input" id="nl-email" type="email" placeholder="your@email.com" autocomplete="email" required>
+      <button class="nl-submit" type="submit">Subscribe</button>
+    </form>
+  </div>
+
+  <footer class="footer" role="contentinfo">
+    <div class="footer-grid">
+      <div class="reveal">
+        <div class="footer-brand">Forma</div>
+        <div class="footer-tagline">Curated furniture and objects<br>from small European studios.<br>Shipped worldwide.</div>
+      </div>
+      <div class="reveal reveal-delay-1">
+        <div class="footer-col-title">Shop</div>
+        <ul class="footer-links" role="list">
+          <li><a href="#" onclick="navigate('collection');return false;">New Arrivals</a></li>
+          <li><a href="#" onclick="navigate('collection');return false;">Seating</a></li>
+          <li><a href="#" onclick="navigate('collection');return false;">Lighting</a></li>
+          <li><a href="#" onclick="navigate('collection');return false;">Storage</a></li>
+          <li><a href="#" onclick="navigate('collection');return false;">Objects</a></li>
+        </ul>
+      </div>
+      <div class="reveal reveal-delay-2">
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links" role="list">
+          <li><a href="#" onclick="navigate('about');return false;">About</a></li>
+          <li><a href="#" onclick="navigate('journal');return false;">Journal</a></li>
+          <li><a href="#" onclick="navigate('about');return false;">Makers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div class="reveal reveal-delay-3">
+        <div class="footer-col-title">Help</div>
+        <ul class="footer-links" role="list">
+          <li><a href="#">Shipping</a></li>
+          <li><a href="#">Returns</a></li>
+          <li><a href="#">Care Guides</a></li>
+          <li><a href="#">Trade</a></li>
+          <li><a href="#">FAQ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 Forma. All rights reserved.</div>
+      <div class="footer-copy">Privacy · Terms · Cookies</div>
+    </div>
+  </footer>
+
+</div><!-- end home -->
+
+
+<!-- ══════════════════════════════════
+     PAGE: COLLECTION
+══════════════════════════════════ -->
+<div class="page" id="page-collection">
+
+  <div class="col-page-header reveal">
+    <div>
+      <span class="eyebrow">Autumn 2025</span>
+      <div class="col-page-title">The Collection</div>
+    </div>
+    <div class="col-count" id="colCount">48 objects</div>
+  </div>
+
+  <div class="filter-bar" role="toolbar" aria-label="Filter products">
+    <div class="filter-group">
+      <div class="filter-label" id="cat-label">Category</div>
+      <button class="filter-chip active" onclick="setFilter(this,'cat')" data-filter="all" aria-pressed="true" aria-describedby="cat-label">All</button>
+      <button class="filter-chip" onclick="setFilter(this,'cat')" data-filter="seating" aria-pressed="false" aria-describedby="cat-label">Seating</button>
+      <button class="filter-chip" onclick="setFilter(this,'cat')" data-filter="lighting" aria-pressed="false" aria-describedby="cat-label">Lighting</button>
+      <button class="filter-chip" onclick="setFilter(this,'cat')" data-filter="storage" aria-pressed="false" aria-describedby="cat-label">Storage</button>
+      <button class="filter-chip" onclick="setFilter(this,'cat')" data-filter="objects" aria-pressed="false" aria-describedby="cat-label">Objects</button>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label" id="mat-label">Material</div>
+      <button class="filter-chip" onclick="setFilter(this,'mat')" data-filter="oak" aria-pressed="false" aria-describedby="mat-label">Oak</button>
+      <button class="filter-chip" onclick="setFilter(this,'mat')" data-filter="linen" aria-pressed="false" aria-describedby="mat-label">Linen</button>
+      <button class="filter-chip" onclick="setFilter(this,'mat')" data-filter="marble" aria-pressed="false" aria-describedby="mat-label">Marble</button>
+      <button class="filter-chip" onclick="setFilter(this,'mat')" data-filter="brass" aria-pressed="false" aria-describedby="mat-label">Brass</button>
+    </div>
+  </div>
+
+  <div class="sort-bar">
+    <div class="sort-label" aria-label="Sorted by featured">Sort: Featured ↕</div>
+  </div>
+
+  <div class="col-product-grid" id="productGrid">
+    <div class="product-card reveal" onclick="navigate('product')" data-cat="seating" data-mat="linen oak" tabindex="0" role="article" aria-label="Koto Lounge Chair">
+      <div class="product-img"><div class="product-badge">New</div>
+        <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&q=70" alt="Koto Lounge Chair" loading="lazy">
+        <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
+      </div>
+      <div class="product-info"><div class="product-name">Koto Lounge Chair</div><div class="product-material">Natural linen · Walnut</div><div class="product-price">€ 1,240</div></div>
+    </div>
+    <div class="product-card reveal reveal-delay-1" onclick="navigate('product')" data-cat="lighting" data-mat="oak linen" tabindex="0" role="article" aria-label="Noa Floor Lamp">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1563461660947-507ef49e9c47?w=500&q=70" alt="Noa Floor Lamp" loading="lazy">
+        <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
+      </div>
+      <div class="product-info"><div class="product-name">Noa Floor Lamp</div><div class="product-material">Hand-turned oak · Linen</div><div class="product-price">€ 680</div></div>
+    </div>
+    <div class="product-card reveal reveal-delay-2" onclick="navigate('product')" data-cat="storage" data-mat="oak brass" tabindex="0" role="article" aria-label="Seno Sideboard">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=500&q=70" alt="Seno Sideboard" loading="lazy">
+        <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
+      </div>
+      <div class="product-info"><div class="product-name">Seno Sideboard</div><div class="product-material">White oak · Brass</div><div class="product-price">€ 2,800</div></div>
+    </div>
+    <div class="product-card reveal" onclick="navigate('product')" data-cat="lighting" data-mat="marble" tabindex="0" role="article" aria-label="Alto Table Lamp">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1524484485831-a92ffc0de03f?w=500&q=70" alt="Alto Table Lamp" loading="lazy">
+        <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
+      </div>
+      <div class="product-info"><div class="product-name">Alto Table Lamp</div><div class="product-material">Turned marble · Silk</div><div class="product-price">€ 390</div></div>
+    </div>
+    <div class="product-card reveal reveal-delay-1" onclick="navigate('product')" data-cat="storage" data-mat="oak" tabindex="0" role="article" aria-label="Arco Cabinet">
+      <div class="product-img"><div class="product-badge">Limited</div>
+        <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&q=70" alt="Arco Cabinet" loading="lazy">
+        <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
+      </div>
+      <div class="product-info"><div class="product-name">Arco Cabinet</div><div class="product-material">Smoked oak · Cane</div><div class="product-price">€ 3,400</div></div>
+    </div>
+    <div class="product-card reveal reveal-delay-2" onclick="navigate('product')" data-cat="seating" data-mat="marble brass" tabindex="0" role="article" aria-label="Ono Coffee Table">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=500&q=70" alt="Ono Coffee Table" loading="lazy">
+        <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
+      </div>
+      <div class="product-info"><div class="product-name">Ono Coffee Table</div><div class="product-material">Travertine · Brass</div><div class="product-price">€ 1,860</div></div>
+    </div>
+
+    <div class="editorial-break" aria-hidden="true">
+      <div>
+        <div class="eb-eyebrow">The Makers Series</div>
+        <div class="eb-title">Visit the studios where Forma is made.</div>
+      </div>
+      <button class="btn-outline-light" onclick="navigate('journal')">Read the Journal</button>
+    </div>
+
+    <div class="product-card reveal" onclick="navigate('product')" data-cat="seating" data-mat="linen oak" tabindex="0" role="article" aria-label="Mura Accent Chair">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1549187774-b4e9b0445b41?w=500&q=70" alt="Mura Accent Chair" loading="lazy">
+        <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
+      </div>
+      <div class="product-info"><div class="product-name">Mura Accent Chair</div><div class="product-material">Bouclé · Oak legs</div><div class="product-price">€ 980</div></div>
+    </div>
+    <div class="product-card reveal reveal-delay-1" onclick="navigate('product')" data-cat="objects" data-mat="marble" tabindex="0" role="article" aria-label="Ryo Vase">
+      <div class="product-img"><div class="product-badge">New</div>
+        <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=500&q=70" alt="Ryo Vase Tall" loading="lazy">
+        <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
+      </div>
+      <div class="product-info"><div class="product-name">Ryo Vase — Tall</div><div class="product-material">Wheel-thrown stoneware</div><div class="product-price">€ 220</div></div>
+    </div>
+    <div class="product-card reveal reveal-delay-2" onclick="navigate('product')" data-cat="storage" data-mat="oak" tabindex="0" role="article" aria-label="Seno Credenza">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=500&q=70" alt="Seno Credenza" loading="lazy">
+        <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
+      </div>
+      <div class="product-info"><div class="product-name">Seno Credenza</div><div class="product-material">Oak · Woven rattan</div><div class="product-price">€ 2,200</div></div>
+    </div>
+  </div>
+
+  <div class="load-more-wrap reveal">
+    <button class="btn-outline">Load More — 39 remaining</button>
+  </div>
+
+  <div class="footer-mini">
+    <div class="footer-copy">© 2025 Forma. All rights reserved.</div>
+    <div class="footer-copy">Privacy · Terms · Cookies</div>
+  </div>
+
+</div><!-- end collection -->
+
+
+<!-- ══════════════════════════════════
+     PAGE: PRODUCT
+══════════════════════════════════ -->
+<div class="page" id="page-product">
+
+  <div class="breadcrumb">
+    <a href="#" onclick="navigate('collection');return false;">Collection</a> → Seating → <span>Koto Lounge Chair</span>
+  </div>
+
+  <div class="product-layout">
+    <div class="gallery">
+      <div class="thumb-strip" role="list" aria-label="Product images">
+        <div class="thumb active" onclick="switchThumb(this,0)" role="listitem" tabindex="0" aria-label="View image 1">
+          <img src="https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=160&q=60" alt="Koto chair front view" loading="lazy">
+        </div>
+        <div class="thumb" onclick="switchThumb(this,1)" role="listitem" tabindex="0" aria-label="View image 2">
+          <img src="https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=160&q=60" alt="Koto chair side profile" loading="lazy">
+        </div>
+        <div class="thumb" onclick="switchThumb(this,2)" role="listitem" tabindex="0" aria-label="View image 3">
+          <img src="https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=160&q=60" alt="Chair fabric detail" loading="lazy">
+        </div>
+        <div class="thumb" onclick="switchThumb(this,3)" role="listitem" tabindex="0" aria-label="View image 4">
+          <img src="https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=160&q=60" alt="Chair in styled interior" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-main-img">
+        <img id="mainGalleryImg" src="https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=800&q=80" alt="Koto Lounge Chair" loading="lazy">
+        <div class="gallery-nav" aria-label="Image navigation">
+          <button class="gallery-nav-btn" onclick="galleryNav(-1)" aria-label="Previous image">←</button>
+          <button class="gallery-nav-btn" onclick="galleryNav(1)" aria-label="Next image">→</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-panel reveal">
+      <div class="p-badge">New Arrival</div>
+      <h1 class="p-title">Koto Lounge<br>Chair</h1>
+      <div class="p-subtitle">Natural linen · Walnut frame · Hand-finished</div>
+      <div class="p-price" aria-label="Price: €1,240">€ 1,240</div>
+      <hr class="p-divider">
+
+      <div class="variant-label" id="upholstery-label">Upholstery</div>
+      <div class="swatch-row" role="radiogroup" aria-labelledby="upholstery-label">
+        <div class="swatch active" style="background:#c8b89a;" title="Natural Linen" role="radio" aria-checked="true" tabindex="0"></div>
+        <div class="swatch" style="background:#7a7a72;" title="Smoke" role="radio" aria-checked="false" tabindex="0"></div>
+        <div class="swatch" style="background:#e8e4dc;border:0.5px solid rgba(26,26,24,0.15);" title="Chalk" role="radio" aria-checked="false" tabindex="0"></div>
+        <div class="swatch" style="background:#8a9a82;" title="Sage" role="radio" aria-checked="false" tabindex="0"></div>
+      </div>
+
+      <div class="variant-label" id="frame-label">Frame Finish</div>
+      <div class="swatch-row" style="margin-bottom:32px;" role="radiogroup" aria-labelledby="frame-label">
+        <div class="swatch active" style="background:#5c4a2a;" title="Walnut" role="radio" aria-checked="true" tabindex="0"></div>
+        <div class="swatch" style="background:#9a9a92;" title="Ash" role="radio" aria-checked="false" tabindex="0"></div>
+        <div class="swatch" style="background:#1a1a18;" title="Ebonised Oak" role="radio" aria-checked="false" tabindex="0"></div>
+      </div>
+
+      <div class="add-to-cart-row">
+        <div class="qty-ctrl" role="group" aria-label="Quantity">
+          <button class="qty-btn" onclick="changeQty(-1)" aria-label="Decrease quantity">−</button>
+          <div class="qty-display" id="qty" aria-live="polite" aria-atomic="true">1</div>
+          <button class="qty-btn" onclick="changeQty(1)" aria-label="Increase quantity">+</button>
+        </div>
+        <button class="btn-add-cart" id="addToCartBtn" onclick="addToCart()">Add to Cart</button>
+      </div>
+
+      <div class="delivery-note">Estimated delivery: <strong>4–6 weeks</strong> · Free white-glove delivery</div>
+      <hr class="p-divider">
+
+      <div class="accordion" role="list">
+        <div class="accordion-item open" role="listitem">
+          <button class="accordion-trigger" onclick="toggleAccordion(this)" aria-expanded="true">
+            <span class="accordion-title">Description</span>
+            <span class="accordion-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="accordion-body" role="region">The Koto Chair was designed with Swedish designer Lena Björk in her Stockholm studio. Its generous proportions invite you to settle in — to read, to think, to simply be. The walnut frame is hand-finished with a natural oil that deepens over years of use.</div>
+        </div>
+        <div class="accordion-item" role="listitem">
+          <button class="accordion-trigger" onclick="toggleAccordion(this)" aria-expanded="false">
+            <span class="accordion-title">Dimensions</span>
+            <span class="accordion-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="accordion-body" role="region">
+            <div class="spec-grid">
+              <div class="spec-row"><strong>W</strong> 82 cm</div>
+              <div class="spec-row"><strong>D</strong> 88 cm</div>
+              <div class="spec-row"><strong>H</strong> 76 cm</div>
+              <div class="spec-row"><strong>Seat H</strong> 40 cm</div>
+              <div class="spec-row"><strong>Weight</strong> 18 kg</div>
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item" role="listitem">
+          <button class="accordion-trigger" onclick="toggleAccordion(this)" aria-expanded="false">
+            <span class="accordion-title">Materials & Care</span>
+            <span class="accordion-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="accordion-body" role="region">Frame in FSC-certified European walnut, hand-oiled. Upholstery in 100% long-staple linen woven in Portugal. Spot clean with a damp cloth. Re-oil frame annually with natural oil for best results.</div>
+        </div>
+        <div class="accordion-item" role="listitem">
+          <button class="accordion-trigger" onclick="toggleAccordion(this)" aria-expanded="false">
+            <span class="accordion-title">Sustainability</span>
+            <span class="accordion-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="accordion-body" role="region">Made to order in small batches, reducing waste. All wood is FSC-certified. Packaging is plastic-free. We offset all shipping emissions through verified carbon projects. This piece carries a 10-year structural warranty.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="related-section">
+    <span class="eyebrow reveal">You may also like</span>
+    <div class="section-title reveal" style="margin-top:10px;">Complete the room.</div>
+    <div class="related-grid">
+      <div class="related-item reveal" onclick="navigate('product')" tabindex="0" role="article" aria-label="Noa Floor Lamp">
+        <div class="related-img"><img src="https://images.unsplash.com/photo-1563461660947-507ef49e9c47?w=400&q=70" alt="Noa Floor Lamp" loading="lazy"></div>
+        <div class="related-name">Noa Floor Lamp</div>
+        <div class="related-price">€ 680</div>
+      </div>
+      <div class="related-item reveal reveal-delay-1" onclick="navigate('product')" tabindex="0" role="article" aria-label="Seno Sideboard">
+        <div class="related-img"><img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=400&q=70" alt="Seno Sideboard" loading="lazy"></div>
+        <div class="related-name">Seno Sideboard</div>
+        <div class="related-price">€ 2,800</div>
+      </div>
+      <div class="related-item reveal reveal-delay-2" onclick="navigate('product')" tabindex="0" role="article" aria-label="Ono Coffee Table">
+        <div class="related-img"><img src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=400&q=70" alt="Ono Coffee Table" loading="lazy"></div>
+        <div class="related-name">Ono Coffee Table</div>
+        <div class="related-price">€ 1,860</div>
+      </div>
+      <div class="related-item reveal reveal-delay-3" onclick="navigate('product')" tabindex="0" role="article" aria-label="Ryo Vase">
+        <div class="related-img"><img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=400&q=70" alt="Ryo Vase" loading="lazy"></div>
+        <div class="related-name">Ryo Vase — Tall</div>
+        <div class="related-price">€ 220</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-mini">
+    <div class="footer-copy">© 2025 Forma. All rights reserved.</div>
+    <div class="footer-copy">Privacy · Terms · Cookies</div>
+  </div>
+
+</div><!-- end product -->
+
+
+<!-- ══════════════════════════════════
+     PAGE: ABOUT
+══════════════════════════════════ -->
+<div class="page" id="page-about">
+
+  <div class="about-hero">
+    <span class="eyebrow" style="color:var(--slate);">Est. 2019 — Amsterdam</span>
+    <h1 class="about-hero-title">We curate objects<br>that <em>earn their place</em><br>in a room.</h1>
+    <p class="about-hero-sub">Forma is a small team of five. We travel, we question, we live with things before we sell them. Every object in the collection has passed through our hands.</p>
+  </div>
+
+  <div class="about-story">
+    <div class="about-story-text reveal">
+      <span class="eyebrow">The Beginning</span>
+      <div class="section-title" style="margin-top:10px;margin-bottom:24px;">Started with a dissatisfaction.</div>
+      <p>In 2019, founder Clara Voss left her role as a product designer at a large furniture brand with a simple frustration: the industry had become too fast, too disposable, too indifferent to craft.</p>
+      <p>She started Forma from her Amsterdam apartment — sourcing directly from small studios she had visited over years of travel. The first collection was twelve objects. Within six months, every piece had found a home.</p>
+      <p>Today, Forma works with 24 makers across eight countries. The criteria have never changed: material honesty, considered process, and the capacity to age beautifully.</p>
+    </div>
+    <div class="about-story-visual">
+      <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=800&q=75" alt="A warmly lit studio workspace" loading="lazy">
+    </div>
+  </div>
+
+  <div class="pull-quote">
+    <div class="pq-text reveal">"The best furniture doesn't announce itself. It simply makes a room feel more like itself."</div>
+    <div class="pq-attr reveal reveal-delay-1">Clara Voss, Founder — Forma</div>
+  </div>
+
+  <div class="section">
+    <span class="eyebrow reveal">Our Makers</span>
+    <div class="section-title reveal" style="margin-top:10px;">The hands behind the objects.</div>
+    <div class="makers-grid">
+      <div class="maker-card reveal">
+        <div class="maker-img">
+          <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&q=70" alt="Lena Björk, designer" loading="lazy">
+        </div>
+        <div class="maker-info">
+          <div class="maker-name">Lena Björk</div>
+          <div class="maker-location">Stockholm, Sweden</div>
+          <div class="maker-bio">Lena studied at Konstfack and has worked with solid wood and natural textiles for over two decades. She designed the Koto Chair and Arco Cabinet for Forma.</div>
+        </div>
+      </div>
+      <div class="maker-card reveal reveal-delay-1">
+        <div class="maker-img">
+          <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&q=70" alt="Marco Ferretti, marble craftsman" loading="lazy">
+        </div>
+        <div class="maker-info">
+          <div class="maker-name">Marco Ferretti</div>
+          <div class="maker-location">Carrara, Italy</div>
+          <div class="maker-bio">Third-generation marble craftsman. Marco's family has worked the same quarry since 1948. He crafts all Alto lamp bases and Ono table tops by hand.</div>
+        </div>
+      </div>
+      <div class="maker-card reveal reveal-delay-2">
+        <div class="maker-img">
+          <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600&q=70" alt="Ana Sousa, textile weaver" loading="lazy">
+        </div>
+        <div class="maker-info">
+          <div class="maker-name">Ana Sousa</div>
+          <div class="maker-location">Alentejo, Portugal</div>
+          <div class="maker-bio">Ana runs a small weaving mill with her sister in rural Portugal. Her linen is made from long-staple flax woven on traditional looms inherited from her grandmother.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="values-section">
+    <div class="values-title reveal">What we stand for.</div>
+    <div class="values-grid">
+      <div class="reveal"><div class="value-num">01</div><div class="value-title">Direct relationships</div><div class="value-desc">We work directly with every maker. No middlemen, no wholesale. This keeps prices fair and quality absolute.</div></div>
+      <div class="reveal reveal-delay-1"><div class="value-num">02</div><div class="value-title">Material integrity</div><div class="value-desc">We only use natural, traceable materials. No veneers, no laminates. What you see is what the object is made of.</div></div>
+      <div class="reveal reveal-delay-2"><div class="value-num">03</div><div class="value-title">Slow production</div><div class="value-desc">Most pieces are made to order. Lead times exist because good things take time. We will never rush a maker.</div></div>
+      <div class="reveal reveal-delay-3"><div class="value-num">04</div><div class="value-title">Fair compensation</div><div class="value-desc">Every maker sets their own price. Forma adds a transparent margin. We publish our pricing structure on request.</div></div>
+    </div>
+  </div>
+
+  <div class="press-section">
+    <div class="press-title">As featured in</div>
+    <div class="press-logos" aria-label="Press mentions">
+      <div class="press-logo">Wallpaper</div>
+      <div class="press-logo">Kinfolk</div>
+      <div class="press-logo">Monocle</div>
+      <div class="press-logo">Dezeen</div>
+      <div class="press-logo">Frame</div>
+    </div>
+  </div>
+
+  <div class="about-cta">
+    <div class="about-cta-title reveal">Ready to find your<br>next object?</div>
+    <button class="btn-primary reveal" onclick="navigate('collection')"><span>Explore the Collection</span></button>
+  </div>
+
+  <div class="footer-mini">
+    <div class="footer-copy">© 2025 Forma. All rights reserved.</div>
+    <div class="footer-copy">Privacy · Terms · Cookies</div>
+  </div>
+
+</div><!-- end about -->
+
+
+<!-- ══════════════════════════════════
+     PAGE: JOURNAL
+══════════════════════════════════ -->
+<div class="page" id="page-journal">
+
+  <!-- Hero -->
+  <div style="background:var(--obsidian);padding:80px 48px 64px;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=1400&q=50') center/cover;opacity:0.1;"></div>
+    <div style="position:relative;z-index:1;max-width:640px;">
+      <span class="eyebrow" style="color:var(--slate);margin-bottom:20px;display:block;">The Forma Journal</span>
+      <h1 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:52px;color:var(--linen);line-height:1.05;margin-bottom:20px;">Makers, materials,<br>and the <em style="font-style:italic;color:var(--sand);">way things are made.</em></h1>
+      <p style="font-size:13px;font-weight:300;color:var(--slate);line-height:1.9;max-width:480px;">Essays, studio visits, and stories from the people and places behind the Forma collection.</p>
+    </div>
+  </div>
+
+  <!-- Featured article -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:0.5px solid rgba(26,26,24,0.1);">
+    <div style="overflow:hidden;min-height:440px;">
+      <img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=800&q=75" alt="Studio visit — Lena Björk" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.7s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
+    </div>
+    <div style="padding:64px 56px;display:flex;flex-direction:column;justify-content:center;background:var(--linen);">
+      <span class="eyebrow" style="margin-bottom:16px;">Featured — Studio Visit</span>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:36px;color:var(--obsidian);line-height:1.15;margin-bottom:16px;">Inside Lena Björk's Stockholm workshop — where the Koto Chair was born.</h2>
+      <p style="font-size:12px;font-weight:300;color:var(--slate);line-height:1.9;margin-bottom:32px;">We spent two days in Lena's studio in Södermalm, watching how a chair moves from a sketch on kraft paper to a finished piece of furniture. What we found was a process defined entirely by patience.</p>
+      <div style="display:flex;align-items:center;gap:24px;">
+        <button class="btn-text" onclick="showToast('Article coming soon')">Read the story</button>
+        <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.08em;">12 min read · March 2025</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Article grid -->
+  <div class="section">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:40px;" class="reveal">
+      <div>
+        <span class="eyebrow" style="margin-bottom:8px;">All Stories</span>
+        <div class="section-title">From the archive.</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="filter-chip active" style="font-size:10px;">All</button>
+        <button class="filter-chip" style="font-size:10px;">Makers</button>
+        <button class="filter-chip" style="font-size:10px;">Materials</button>
+        <button class="filter-chip" style="font-size:10px;">Process</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px 24px;">
+
+      <div class="reveal" style="cursor:none;" onclick="showToast('Article coming soon')">
+        <div style="overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;">
+          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=600&q=70" alt="Marble quarry Carrara" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+        </div>
+        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Materials</span>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">The quarry Marco Ferretti's family has worked since 1948.</h3>
+        <p style="font-size:11px;font-weight:300;color:var(--slate);line-height:1.8;margin-bottom:12px;">Carrara marble is not a single material — it is thousands of variations of the same stone. We visited the quarry to understand why Marco insists on selecting every slab himself.</p>
+        <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">8 min read · February 2025</span>
+      </div>
+
+      <div class="reveal reveal-delay-1" style="cursor:none;" onclick="showToast('Article coming soon')">
+        <div style="overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;">
+          <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=70" alt="Living with furniture" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+        </div>
+        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Process</span>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">Why we live with every piece before we sell it.</h3>
+        <p style="font-size:11px;font-weight:300;color:var(--slate);line-height:1.8;margin-bottom:12px;">Before any object joins the Forma collection, it spends at least four weeks in a real home. This is what we learned from a year of living tests.</p>
+        <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">6 min read · January 2025</span>
+      </div>
+
+      <div class="reveal reveal-delay-2" style="cursor:none;" onclick="showToast('Article coming soon')">
+        <div style="overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;">
+          <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=70" alt="Chair craftsmanship" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+        </div>
+        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Makers</span>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">What slow furniture actually means — a conversation with Lena.</h3>
+        <p style="font-size:11px;font-weight:300;color:var(--slate);line-height:1.8;margin-bottom:12px;">Speed is the enemy of craft. Lena Björk on why she refuses to scale, why she works with the same three suppliers, and why the Koto Chair took three years to finish.</p>
+        <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">10 min read · December 2024</span>
+      </div>
+
+      <div class="reveal" style="cursor:none;" onclick="showToast('Article coming soon')">
+        <div style="overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;">
+          <img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=600&q=70" alt="Portuguese linen weaving" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+        </div>
+        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Materials</span>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">Ana Sousa on flax, family, and the looms that survived three generations.</h3>
+        <p style="font-size:11px;font-weight:300;color:var(--slate);line-height:1.8;margin-bottom:12px;">The Sousa mill in Alentejo produces linen the old way. We visited to understand why that matters, and what is lost when factories replace the loom.</p>
+        <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">7 min read · November 2024</span>
+      </div>
+
+      <div class="reveal reveal-delay-1" style="cursor:none;" onclick="showToast('Article coming soon')">
+        <div style="overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;">
+          <img src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=600&q=70" alt="Coffee table design" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+        </div>
+        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Process</span>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">The table that took nine prototypes to get right — and why we kept going.</h3>
+        <p style="font-size:11px;font-weight:300;color:var(--slate);line-height:1.8;margin-bottom:12px;">The Ono coffee table looks simple. Its simplicity cost us eighteen months. This is the story of why we threw out eight perfectly good tables to make one exceptional one.</p>
+        <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">9 min read · October 2024</span>
+      </div>
+
+      <div class="reveal reveal-delay-2" style="cursor:none;" onclick="showToast('Article coming soon')">
+        <div style="overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;">
+          <img src="https://images.unsplash.com/photo-1549187774-b4e9b0445b41?w=600&q=70" alt="Bouclé textile" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+        </div>
+        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Materials</span>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">Bouclé is everywhere. Here is why most of it is wrong.</h3>
+        <p style="font-size:11px;font-weight:300;color:var(--slate);line-height:1.8;margin-bottom:12px;">The textile of the moment has become a byword for fast-moving interior trends. We explain the difference between bouclé that lasts and bouclé that doesn't, and why it matters.</p>
+        <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">5 min read · September 2024</span>
+      </div>
+
+    </div>
+
+    <div style="text-align:center;margin-top:56px;" class="reveal">
+      <button class="btn-outline" onclick="showToast('More articles coming soon')">Load More Stories</button>
+    </div>
+  </div>
+
+  <!-- Newsletter strip -->
+  <div class="newsletter-section">
+    <span class="eyebrow" style="color:var(--slate);">Never miss a story</span>
+    <div class="nl-title">The Journal, delivered to your inbox — every month.</div>
+    <form class="nl-form" onsubmit="handleNewsletter(event)" novalidate>
+      <label class="sr-only" for="nl-journal-email">Email address</label>
+      <input class="nl-input" id="nl-journal-email" type="email" placeholder="your@email.com" autocomplete="email" required>
+      <button class="nl-submit" type="submit">Subscribe</button>
+    </form>
+  </div>
+
+  <div class="footer-mini">
+    <div class="footer-copy">© 2025 Forma. All rights reserved.</div>
+    <div class="footer-copy">Privacy · Terms · Cookies</div>
+  </div>
+
+</div><!-- end journal -->
+
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════ -->
+<script>
+
+/* ── Custom Cursor ── */
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx + 'px';
+  dot.style.top = my + 'px';
+  ring.style.left = mx + 'px';
+  ring.style.top = my + 'px';
+});
+
+document.addEventListener('mouseover', e => {
+  const t = e.target.closest('button, a, [role="link"], [tabindex], .product-card, .swatch, .thumb, .filter-chip');
+  document.body.classList.toggle('cursor-hover', !!t);
+  const dark = e.target.closest('.newsletter-section, .values-section, .about-hero, .editorial-break, .nav-drawer');
+  document.body.classList.toggle('cursor-dark', !!dark);
+});
+
+/* ── Page Transition ── */
+const curtain = document.getElementById('curtain');
+let currentPage = 'home';
+let isTransitioning = false;
+
+function navigate(name) {
+  if (name === currentPage || isTransitioning) return;
+  isTransitioning = true;
+  curtain.classList.remove('opening');
+  curtain.classList.add('closing');
+  setTimeout(() => {
+    showPage(name);
+    curtain.classList.remove('closing');
+    curtain.classList.add('opening');
+    setTimeout(() => { curtain.classList.remove('opening'); isTransitioning = false; }, 380);
+  }, 360);
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => { a.classList.remove('active'); a.removeAttribute('aria-current'); });
+  const map = { home: 'nav-home', collection: 'nav-collection', about: 'nav-about', journal: 'nav-journal', product: 'nav-collection' };
+  if (map[name]) { const el = document.getElementById(map[name]); if(el){ el.classList.add('active'); el.setAttribute('aria-current','page'); } }
+  currentPage = name;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  triggerReveal();
+}
+
+/* ── Scroll Reveal ── */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+function triggerReveal() {
+  setTimeout(() => {
+    document.querySelectorAll('.page.active .reveal').forEach(el => {
+      if (!el.classList.contains('visible')) revealObserver.observe(el);
+    });
+  }, 50);
+}
+
+triggerReveal();
+
+/* ── Sticky Nav Shadow ── */
+const nav = document.getElementById('mainNav');
+window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 20); });
+
+/* ── Mobile Nav Drawer ── */
+function toggleDrawer() {
+  const drawer = document.getElementById('navDrawer');
+  const hamburger = document.getElementById('hamburger');
+  const isOpen = drawer.classList.toggle('open');
+  hamburger.classList.toggle('open', isOpen);
+  hamburger.setAttribute('aria-expanded', isOpen);
+  document.body.style.overflow = isOpen ? 'hidden' : '';
+}
+
+/* ── Cart Drawer ── */
+function openCart() {
+  document.getElementById('cartOverlay').classList.add('open');
+  document.getElementById('cartDrawer').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('cartDrawer').focus();
+}
+
+function closeCart() {
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeCart();
+    closeCheckout();
+    if(document.getElementById('navDrawer').classList.contains('open')) toggleDrawer();
+  }
+});
+
+/* ── Cart Count ── */
+let cartItems = 2;
+
+function bumpCart() {
+  cartItems++;
+  const el = document.getElementById('cartCount');
+  el.textContent = cartItems;
+  el.setAttribute('aria-label', `Open cart, ${cartItems} items`);
+  el.classList.remove('bump');
+  void el.offsetWidth;
+  el.classList.add('bump');
+}
+
+/* ── Filter (working) ── */
+let activeCategory = 'all';
+let activeMaterial = '';
+
+function setFilter(el, type) {
+  const group = el.closest('.filter-group');
+  group.querySelectorAll('.filter-chip').forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed','false'); });
+  el.classList.add('active');
+  el.setAttribute('aria-pressed','true');
+
+  if (type === 'cat') activeCategory = el.dataset.filter;
+  if (type === 'mat') activeMaterial = activeMaterial === el.dataset.filter ? '' : el.dataset.filter;
+
+  filterProducts();
+}
+
+function filterProducts() {
+  const cards = document.querySelectorAll('#productGrid .product-card');
+  let visible = 0;
+  cards.forEach(card => {
+    const cat = card.dataset.cat || '';
+    const mat = card.dataset.mat || '';
+    const catMatch = activeCategory === 'all' || cat.includes(activeCategory);
+    const matMatch = !activeMaterial || mat.includes(activeMaterial);
+    const show = catMatch && matMatch;
+    card.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  const count = document.getElementById('colCount');
+  if (count) count.textContent = visible + ' object' + (visible !== 1 ? 's' : '');
+}
+
+/* ── Qty Control ── */
+function changeQty(delta) {
+  const el = document.getElementById('qty');
+  let val = parseInt(el.textContent) + delta;
+  if (val < 1) val = 1;
+  el.textContent = val;
+}
+
+/* ── Add to Cart ── */
+function addToCart() {
+  const btn = document.getElementById('addToCartBtn');
+  btn.textContent = 'Added ✓';
+  btn.classList.add('added');
+  bumpCart();
+  showToast('Koto Lounge Chair added to cart');
+  setTimeout(() => { btn.textContent = 'Add to Cart'; btn.classList.remove('added'); }, 2000);
+}
+
+/* ── Toast ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ── Accordion ── */
+function toggleAccordion(trigger) {
+  const item = trigger.closest('.accordion-item');
+  const isOpen = item.classList.contains('open');
+  item.classList.toggle('open', !isOpen);
+  trigger.setAttribute('aria-expanded', !isOpen);
+}
+
+/* ── Gallery Thumbnails ── */
+const galleryImages = [
+  'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=800&q=80',
+  'https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=800&q=80',
+  'https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=800&q=80',
+  'https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=800&q=80'
+];
+
+let currentImg = 0;
+
+function switchThumb(thumb, idx) {
+  document.querySelectorAll('.thumb').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+  thumb.classList.add('active');
+  thumb.setAttribute('aria-selected','true');
+  currentImg = idx;
+  const img = document.getElementById('mainGalleryImg');
+  img.style.opacity = '0';
+  setTimeout(() => { img.src = galleryImages[idx]; img.style.opacity = '1'; }, 200);
+}
+
+function galleryNav(dir) {
+  currentImg = (currentImg + dir + galleryImages.length) % galleryImages.length;
+  const thumbs = document.querySelectorAll('.thumb');
+  switchThumb(thumbs[currentImg], currentImg);
+}
+
+/* ── Swatch selection ── */
+document.querySelectorAll('.swatch-row').forEach(row => {
+  row.querySelectorAll('.swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      row.querySelectorAll('.swatch').forEach(s => { s.classList.remove('active'); s.setAttribute('aria-checked','false'); });
+      sw.classList.add('active');
+      sw.setAttribute('aria-checked','true');
+    });
+    sw.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sw.click(); } });
+  });
+});
+
+/* ── Checkout Modal ── */
+function openCheckout() {
+  closeCart();
+  setTimeout(() => {
+    document.getElementById('checkoutOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('co-first').focus();
+  }, 300);
+}
+
+function closeCheckout() {
+  document.getElementById('checkoutOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function submitCheckout() {
+  const first = document.getElementById('co-first').value.trim();
+  const email = document.getElementById('co-email').value.trim();
+  const address = document.getElementById('co-address').value.trim();
+  if (!first || !email || !address) {
+    showToast('Please fill in all required fields');
+    return;
+  }
+  closeCheckout();
+  showToast('Order placed — thank you, ' + first + '!');
+}
+
+document.getElementById('checkoutOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('checkoutOverlay')) closeCheckout();
+});
+
+
+function handleNewsletter(e) {
+  e.preventDefault();
+  const input = document.getElementById('nl-email');
+  if (input.value && input.validity.valid) {
+    showToast('Welcome to Forma — you\'re subscribed');
+    input.value = '';
+  }
+}
+
+/* ── Keyboard nav for product cards ── */
+document.querySelectorAll('.product-card').forEach(card => {
+  card.addEventListener('keydown', e => { if(e.key === 'Enter') card.click(); });
+});
+
+</script>
+</body>
+</html>
