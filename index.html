@@ -23,7 +23,6 @@ html { scroll-behavior: smooth; }
   --slate: #8a8a7e;
   --charcoal: #3d3d36;
   --gap: 2px;
-  --transition-page: 0.4s cubic-bezier(0.4,0,0.2,1);
 }
 
 body {
@@ -123,6 +122,18 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 .reveal-delay-2 { transition-delay: 0.2s; }
 .reveal-delay-3 { transition-delay: 0.3s; }
 .reveal-delay-4 { transition-delay: 0.4s; }
+
+
+/* ═══════════════════════════════════════
+   JOURNAL ARTICLE HOVER
+═══════════════════════════════════════ */
+.journal-article .j-img { overflow: hidden; aspect-ratio: 4/3; margin-bottom: 16px; }
+.journal-article .j-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.4,0,0.2,1); }
+.journal-article:hover .j-img img { transform: scale(1.05); }
+.journal-article { transition: opacity 0.3s; }
+.journal-article.hidden { display: none; }
+.journal-hero-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s cubic-bezier(0.4,0,0.2,1); }
+.journal-hero-img:hover { transform: scale(1.04); }
 
 /* ═══════════════════════════════════════
    TYPOGRAPHY
@@ -2010,7 +2021,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
   <div class="checkout-modal">
     <div class="co-header">
       <div class="co-title">Checkout</div>
-      <button class="co-close" onclick="closeCheckout()" aria-label="Close checkout">×</button>
+      <button class="co-close" id="checkoutClose" aria-label="Close checkout">×</button>
     </div>
     <div class="co-body">
       <div class="co-steps">
@@ -2066,7 +2077,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 
       <hr class="co-divider">
 
-      <button class="co-submit" onclick="submitCheckout()">Continue to Payment</button>
+      <button class="co-submit" id="checkoutSubmit">Continue to Payment</button>
       <div class="co-trust">SSL encrypted · Your information is never stored</div>
     </div>
   </div>
@@ -2075,11 +2086,11 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 <!-- ══════════════════════════════════
      CART DRAWER
 ══════════════════════════════════ -->
-<div class="cart-drawer-overlay" id="cartOverlay" onclick="closeCart()" role="presentation"></div>
+<div class="cart-drawer-overlay" id="cartOverlay" role="presentation"></div>
 <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart">
   <div class="drawer-header">
     <div class="drawer-title">Cart</div>
-    <button class="drawer-close" onclick="closeCart()" aria-label="Close cart">×</button>
+    <button class="drawer-close" id="drawerCartClose" aria-label="Close cart">×</button>
   </div>
   <div class="drawer-items" id="drawerItems">
     <div class="drawer-item">
@@ -2118,8 +2129,8 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
       <div class="drawer-total-label">Total</div>
       <div class="drawer-total-val">€ 1,920</div>
     </div>
-    <button class="btn-checkout-full" onclick="openCheckout()">Proceed to Checkout</button>
-    <div class="drawer-continue" onclick="closeCart(); showPage('collection');">Continue Shopping</div>
+    <button class="btn-checkout-full" id="checkoutOpenBtn">Proceed to Checkout</button>
+    <div class="drawer-continue" id="drawerContinue">Continue Shopping</div>
   </div>
 </aside>
 
@@ -2133,18 +2144,18 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 </div>
 
 <nav class="nav" id="mainNav" role="navigation" aria-label="Main navigation">
-  <div class="nav-logo" onclick="navigate('home')" role="link" tabindex="0" aria-label="Forma home">Forma</div>
+  <div class="nav-logo" data-action="navigate" data-page="home" role="link" tabindex="0" aria-label="Forma home">Forma</div>
   <ul class="nav-links" role="list">
-    <li><a href="#" onclick="navigate('home');return false;" id="nav-home" class="active" aria-current="page">Home</a></li>
-    <li><a href="#" onclick="navigate('collection');return false;" id="nav-collection">Collection</a></li>
-    <li><a href="#" onclick="navigate('about');return false;" id="nav-about">About</a></li>
-    <li><a href="#" onclick="navigate('journal');return false;" id="nav-journal">Journal</a></li>
+    <li><a href="#" id="nav-home" class="active" aria-current="page" data-action="navigate" data-page="home">Home</a></li>
+    <li><a href="#" id="nav-collection" data-action="navigate" data-page="collection">Collection</a></li>
+    <li><a href="#" id="nav-about" data-action="navigate" data-page="about">About</a></li>
+    <li><a href="#" id="nav-journal" data-action="navigate" data-page="journal">Journal</a></li>
   </ul>
   <div class="nav-right">
-    <button class="cart-btn" onclick="openCart()" aria-label="Open cart, 2 items">
+    <button class="cart-btn" id="cartBtn" aria-label="Open cart, 2 items">
       Cart <div class="cart-count" id="cartCount" aria-live="polite">2</div>
     </button>
-    <button class="hamburger" id="hamburger" onclick="toggleDrawer()" aria-label="Toggle menu" aria-expanded="false">
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -2152,11 +2163,11 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 
 <!-- Mobile nav drawer -->
 <div class="nav-drawer" id="navDrawer" role="dialog" aria-label="Navigation menu" aria-modal="true">
-  <button class="nav-drawer-close" onclick="toggleDrawer()" aria-label="Close menu">×</button>
-  <a href="#" onclick="navigate('home');toggleDrawer();return false;">Home</a>
-  <a href="#" onclick="navigate('collection');toggleDrawer();return false;">Collection</a>
-  <a href="#" onclick="navigate('about');toggleDrawer();return false;">About</a>
-  <a href="#" onclick="navigate('journal');toggleDrawer();return false;">Journal</a>
+  <button class="nav-drawer-close" id="drawerClose" aria-label="Close menu">×</button>
+  <a href="#" data-action="navigate" data-page="home" data-closedrawer="true">Home</a>
+  <a href="#" data-action="navigate" data-page="collection" data-closedrawer="true">Collection</a>
+  <a href="#" data-action="navigate" data-page="about" data-closedrawer="true">About</a>
+  <a href="#" data-action="navigate" data-page="journal" data-closedrawer="true">Journal</a>
 </div>
 
 
@@ -2175,8 +2186,8 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
       <h1 class="hero-headline">Objects<br>made to<br><em>outlive</em><br>the moment.</h1>
       <p class="hero-body">We source furniture and objects from small European studios. Each piece is chosen for its material honesty, quiet confidence, and capacity to age with grace.</p>
       <div class="hero-actions">
-        <button class="btn-primary" onclick="navigate('collection')"><span>Explore Collection</span></button>
-        <button class="btn-text" onclick="navigate('about')">Our Story</button>
+        <button class="btn-primary" data-action="navigate" data-page="collection"><span>Explore Collection</span></button>
+        <button class="btn-text" data-action="navigate" data-page="about">Our Story</button>
       </div>
     </div>
   </div>
@@ -2187,7 +2198,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
       <div class="section-title">New Arrivals</div>
     </div>
     <div class="product-grid">
-      <div class="product-card reveal reveal-delay-1" onclick="navigate('product')" role="article" tabindex="0" aria-label="Koto Lounge Chair, €1,240">
+      <div class="product-card reveal reveal-delay-1" data-action="navigate" data-page="product" role="article" tabindex="0" aria-label="Koto Lounge Chair, €1,240">
         <div class="product-img">
           <div class="product-badge" aria-label="New arrival">New</div>
           <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=75" alt="Koto Lounge Chair in natural linen with walnut frame" loading="lazy">
@@ -2202,7 +2213,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
           <div class="product-price">€ 1,240</div>
         </div>
       </div>
-      <div class="product-card reveal reveal-delay-2" onclick="navigate('product')" role="article" tabindex="0" aria-label="Noa Floor Lamp, €680">
+      <div class="product-card reveal reveal-delay-2" data-action="navigate" data-page="product" role="article" tabindex="0" aria-label="Noa Floor Lamp, €680">
         <div class="product-img">
           <img src="https://images.unsplash.com/photo-1563461660947-507ef49e9c47?w=600&q=75" alt="Noa Floor Lamp in hand-turned oak with linen shade" loading="lazy">
           <div class="product-hover-overlay" aria-hidden="true">
@@ -2216,7 +2227,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
           <div class="product-price">€ 680</div>
         </div>
       </div>
-      <div class="product-card reveal reveal-delay-3" onclick="navigate('product')" role="article" tabindex="0" aria-label="Seno Sideboard, €2,800">
+      <div class="product-card reveal reveal-delay-3" data-action="navigate" data-page="product" role="article" tabindex="0" aria-label="Seno Sideboard, €2,800">
         <div class="product-img">
           <img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=600&q=75" alt="Seno Sideboard in white oak with brass handles" loading="lazy">
           <div class="product-hover-overlay" aria-hidden="true">
@@ -2232,7 +2243,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
       </div>
     </div>
     <div class="section-footer reveal">
-      <button class="btn-outline" onclick="navigate('collection')">View All 48 Pieces</button>
+      <button class="btn-outline" data-action="navigate" data-page="collection">View All 48 Pieces</button>
     </div>
   </div>
 
@@ -2241,7 +2252,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
       <span class="eyebrow">The Forma Philosophy</span>
       <div class="story-pull">"We believe that the best objects ask nothing of you — they simply belong."</div>
       <p class="story-body">Founded in 2019, Forma was born from a dissatisfaction with furniture that performs rather than endures. We travel to small studios across Scandinavia and Southern Europe, working directly with makers who share an obsession with process and material.<br><br>Every object in our collection has been lived with. Touched. Questioned. We only carry what we would keep.</p>
-      <button class="btn-text" onclick="navigate('about')">Read Our Story</button>
+      <button class="btn-text" data-action="navigate" data-page="about">Read Our Story</button>
     </div>
     <div class="story-visual">
       <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=800&q=75" alt="A serene, beautifully lit workshop interior" loading="lazy">
@@ -2294,19 +2305,19 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
       <div class="reveal reveal-delay-1">
         <div class="footer-col-title">Shop</div>
         <ul class="footer-links" role="list">
-          <li><a href="#" onclick="navigate('collection');return false;">New Arrivals</a></li>
-          <li><a href="#" onclick="navigate('collection');return false;">Seating</a></li>
-          <li><a href="#" onclick="navigate('collection');return false;">Lighting</a></li>
-          <li><a href="#" onclick="navigate('collection');return false;">Storage</a></li>
-          <li><a href="#" onclick="navigate('collection');return false;">Objects</a></li>
+          <li><a href="#" data-action="navigate" data-page="collection">New Arrivals</a></li>
+          <li><a href="#" data-action="navigate" data-page="collection">Seating</a></li>
+          <li><a href="#" data-action="navigate" data-page="collection">Lighting</a></li>
+          <li><a href="#" data-action="navigate" data-page="collection">Storage</a></li>
+          <li><a href="#" data-action="navigate" data-page="collection">Objects</a></li>
         </ul>
       </div>
       <div class="reveal reveal-delay-2">
         <div class="footer-col-title">Company</div>
         <ul class="footer-links" role="list">
-          <li><a href="#" onclick="navigate('about');return false;">About</a></li>
-          <li><a href="#" onclick="navigate('journal');return false;">Journal</a></li>
-          <li><a href="#" onclick="navigate('about');return false;">Makers</a></li>
+          <li><a href="#" data-action="navigate" data-page="about">About</a></li>
+          <li><a href="#" data-action="navigate" data-page="journal">Journal</a></li>
+          <li><a href="#" data-action="navigate" data-page="about">Makers</a></li>
           <li><a href="#">Press</a></li>
           <li><a href="#">Contact</a></li>
         </ul>
@@ -2347,18 +2358,18 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
   <div class="filter-bar" role="toolbar" aria-label="Filter products">
     <div class="filter-group">
       <div class="filter-label" id="cat-label">Category</div>
-      <button class="filter-chip active" onclick="setFilter(this,'cat')" data-filter="all" aria-pressed="true" aria-describedby="cat-label">All</button>
-      <button class="filter-chip" onclick="setFilter(this,'cat')" data-filter="seating" aria-pressed="false" aria-describedby="cat-label">Seating</button>
-      <button class="filter-chip" onclick="setFilter(this,'cat')" data-filter="lighting" aria-pressed="false" aria-describedby="cat-label">Lighting</button>
-      <button class="filter-chip" onclick="setFilter(this,'cat')" data-filter="storage" aria-pressed="false" aria-describedby="cat-label">Storage</button>
-      <button class="filter-chip" onclick="setFilter(this,'cat')" data-filter="objects" aria-pressed="false" aria-describedby="cat-label">Objects</button>
+      <button class="filter-chip active" data-filter-type="cat" data-filter="all" aria-pressed="true" aria-describedby="cat-label">All</button>
+      <button class="filter-chip" data-filter-type="cat" data-filter="seating" aria-pressed="false" aria-describedby="cat-label">Seating</button>
+      <button class="filter-chip" data-filter-type="cat" data-filter="lighting" aria-pressed="false" aria-describedby="cat-label">Lighting</button>
+      <button class="filter-chip" data-filter-type="cat" data-filter="storage" aria-pressed="false" aria-describedby="cat-label">Storage</button>
+      <button class="filter-chip" data-filter-type="cat" data-filter="objects" aria-pressed="false" aria-describedby="cat-label">Objects</button>
     </div>
     <div class="filter-group">
       <div class="filter-label" id="mat-label">Material</div>
-      <button class="filter-chip" onclick="setFilter(this,'mat')" data-filter="oak" aria-pressed="false" aria-describedby="mat-label">Oak</button>
-      <button class="filter-chip" onclick="setFilter(this,'mat')" data-filter="linen" aria-pressed="false" aria-describedby="mat-label">Linen</button>
-      <button class="filter-chip" onclick="setFilter(this,'mat')" data-filter="marble" aria-pressed="false" aria-describedby="mat-label">Marble</button>
-      <button class="filter-chip" onclick="setFilter(this,'mat')" data-filter="brass" aria-pressed="false" aria-describedby="mat-label">Brass</button>
+      <button class="filter-chip" data-filter-type="mat" data-filter="oak" aria-pressed="false" aria-describedby="mat-label">Oak</button>
+      <button class="filter-chip" data-filter-type="mat" data-filter="linen" aria-pressed="false" aria-describedby="mat-label">Linen</button>
+      <button class="filter-chip" data-filter-type="mat" data-filter="marble" aria-pressed="false" aria-describedby="mat-label">Marble</button>
+      <button class="filter-chip" data-filter-type="mat" data-filter="brass" aria-pressed="false" aria-describedby="mat-label">Brass</button>
     </div>
   </div>
 
@@ -2367,42 +2378,42 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
   </div>
 
   <div class="col-product-grid" id="productGrid">
-    <div class="product-card reveal" onclick="navigate('product')" data-cat="seating" data-mat="linen oak" tabindex="0" role="article" aria-label="Koto Lounge Chair">
+    <div class="product-card reveal" data-action="navigate" data-page="product" data-cat="seating" data-mat="linen oak" tabindex="0" role="article" aria-label="Koto Lounge Chair">
       <div class="product-img"><div class="product-badge">New</div>
         <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&q=70" alt="Koto Lounge Chair" loading="lazy">
         <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
       </div>
       <div class="product-info"><div class="product-name">Koto Lounge Chair</div><div class="product-material">Natural linen · Walnut</div><div class="product-price">€ 1,240</div></div>
     </div>
-    <div class="product-card reveal reveal-delay-1" onclick="navigate('product')" data-cat="lighting" data-mat="oak linen" tabindex="0" role="article" aria-label="Noa Floor Lamp">
+    <div class="product-card reveal reveal-delay-1" data-action="navigate" data-page="product" data-cat="lighting" data-mat="oak linen" tabindex="0" role="article" aria-label="Noa Floor Lamp">
       <div class="product-img">
         <img src="https://images.unsplash.com/photo-1563461660947-507ef49e9c47?w=500&q=70" alt="Noa Floor Lamp" loading="lazy">
         <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
       </div>
       <div class="product-info"><div class="product-name">Noa Floor Lamp</div><div class="product-material">Hand-turned oak · Linen</div><div class="product-price">€ 680</div></div>
     </div>
-    <div class="product-card reveal reveal-delay-2" onclick="navigate('product')" data-cat="storage" data-mat="oak brass" tabindex="0" role="article" aria-label="Seno Sideboard">
+    <div class="product-card reveal reveal-delay-2" data-action="navigate" data-page="product" data-cat="storage" data-mat="oak brass" tabindex="0" role="article" aria-label="Seno Sideboard">
       <div class="product-img">
         <img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=500&q=70" alt="Seno Sideboard" loading="lazy">
         <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
       </div>
       <div class="product-info"><div class="product-name">Seno Sideboard</div><div class="product-material">White oak · Brass</div><div class="product-price">€ 2,800</div></div>
     </div>
-    <div class="product-card reveal" onclick="navigate('product')" data-cat="lighting" data-mat="marble" tabindex="0" role="article" aria-label="Alto Table Lamp">
+    <div class="product-card reveal" data-action="navigate" data-page="product" data-cat="lighting" data-mat="marble" tabindex="0" role="article" aria-label="Alto Table Lamp">
       <div class="product-img">
         <img src="https://images.unsplash.com/photo-1524484485831-a92ffc0de03f?w=500&q=70" alt="Alto Table Lamp" loading="lazy">
         <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
       </div>
       <div class="product-info"><div class="product-name">Alto Table Lamp</div><div class="product-material">Turned marble · Silk</div><div class="product-price">€ 390</div></div>
     </div>
-    <div class="product-card reveal reveal-delay-1" onclick="navigate('product')" data-cat="storage" data-mat="oak" tabindex="0" role="article" aria-label="Arco Cabinet">
+    <div class="product-card reveal reveal-delay-1" data-action="navigate" data-page="product" data-cat="storage" data-mat="oak" tabindex="0" role="article" aria-label="Arco Cabinet">
       <div class="product-img"><div class="product-badge">Limited</div>
         <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&q=70" alt="Arco Cabinet" loading="lazy">
         <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
       </div>
       <div class="product-info"><div class="product-name">Arco Cabinet</div><div class="product-material">Smoked oak · Cane</div><div class="product-price">€ 3,400</div></div>
     </div>
-    <div class="product-card reveal reveal-delay-2" onclick="navigate('product')" data-cat="seating" data-mat="marble brass" tabindex="0" role="article" aria-label="Ono Coffee Table">
+    <div class="product-card reveal reveal-delay-2" data-action="navigate" data-page="product" data-cat="seating" data-mat="marble brass" tabindex="0" role="article" aria-label="Ono Coffee Table">
       <div class="product-img">
         <img src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=500&q=70" alt="Ono Coffee Table" loading="lazy">
         <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
@@ -2415,24 +2426,24 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <div class="eb-eyebrow">The Makers Series</div>
         <div class="eb-title">Visit the studios where Forma is made.</div>
       </div>
-      <button class="btn-outline-light" onclick="navigate('journal')">Read the Journal</button>
+      <button class="btn-outline-light" data-action="navigate" data-page="journal">Read the Journal</button>
     </div>
 
-    <div class="product-card reveal" onclick="navigate('product')" data-cat="seating" data-mat="linen oak" tabindex="0" role="article" aria-label="Mura Accent Chair">
+    <div class="product-card reveal" data-action="navigate" data-page="product" data-cat="seating" data-mat="linen oak" tabindex="0" role="article" aria-label="Mura Accent Chair">
       <div class="product-img">
         <img src="https://images.unsplash.com/photo-1549187774-b4e9b0445b41?w=500&q=70" alt="Mura Accent Chair" loading="lazy">
         <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
       </div>
       <div class="product-info"><div class="product-name">Mura Accent Chair</div><div class="product-material">Bouclé · Oak legs</div><div class="product-price">€ 980</div></div>
     </div>
-    <div class="product-card reveal reveal-delay-1" onclick="navigate('product')" data-cat="objects" data-mat="marble" tabindex="0" role="article" aria-label="Ryo Vase">
+    <div class="product-card reveal reveal-delay-1" data-action="navigate" data-page="product" data-cat="objects" data-mat="marble" tabindex="0" role="article" aria-label="Ryo Vase">
       <div class="product-img"><div class="product-badge">New</div>
         <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=500&q=70" alt="Ryo Vase Tall" loading="lazy">
         <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
       </div>
       <div class="product-info"><div class="product-name">Ryo Vase — Tall</div><div class="product-material">Wheel-thrown stoneware</div><div class="product-price">€ 220</div></div>
     </div>
-    <div class="product-card reveal reveal-delay-2" onclick="navigate('product')" data-cat="storage" data-mat="oak" tabindex="0" role="article" aria-label="Seno Credenza">
+    <div class="product-card reveal reveal-delay-2" data-action="navigate" data-page="product" data-cat="storage" data-mat="oak" tabindex="0" role="article" aria-label="Seno Credenza">
       <div class="product-img">
         <img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=500&q=70" alt="Seno Credenza" loading="lazy">
         <div class="product-hover-overlay" aria-hidden="true"><span class="overlay-label">Quick Add</span><span class="overlay-label">→</span></div>
@@ -2459,30 +2470,30 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 <div class="page" id="page-product">
 
   <div class="breadcrumb">
-    <a href="#" onclick="navigate('collection');return false;">Collection</a> → Seating → <span>Koto Lounge Chair</span>
+    <a href="#" data-action="navigate" data-page="collection">Collection</a> → Seating → <span>Koto Lounge Chair</span>
   </div>
 
   <div class="product-layout">
     <div class="gallery">
       <div class="thumb-strip" role="list" aria-label="Product images">
-        <div class="thumb active" onclick="switchThumb(this,0)" role="listitem" tabindex="0" aria-label="View image 1">
+        <div class="thumb active" data-thumb-idx="0" role="listitem" tabindex="0" aria-label="View image 1">
           <img src="https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=160&q=60" alt="Koto chair front view" loading="lazy">
         </div>
-        <div class="thumb" onclick="switchThumb(this,1)" role="listitem" tabindex="0" aria-label="View image 2">
+        <div class="thumb" data-thumb-idx="1" role="listitem" tabindex="0" aria-label="View image 2">
           <img src="https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=160&q=60" alt="Koto chair side profile" loading="lazy">
         </div>
-        <div class="thumb" onclick="switchThumb(this,2)" role="listitem" tabindex="0" aria-label="View image 3">
+        <div class="thumb" data-thumb-idx="2" role="listitem" tabindex="0" aria-label="View image 3">
           <img src="https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=160&q=60" alt="Chair fabric detail" loading="lazy">
         </div>
-        <div class="thumb" onclick="switchThumb(this,3)" role="listitem" tabindex="0" aria-label="View image 4">
+        <div class="thumb" data-thumb-idx="3" role="listitem" tabindex="0" aria-label="View image 4">
           <img src="https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=160&q=60" alt="Chair in styled interior" loading="lazy">
         </div>
       </div>
       <div class="gallery-main-img">
         <img id="mainGalleryImg" src="https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=800&q=80" alt="Koto Lounge Chair" loading="lazy">
         <div class="gallery-nav" aria-label="Image navigation">
-          <button class="gallery-nav-btn" onclick="galleryNav(-1)" aria-label="Previous image">←</button>
-          <button class="gallery-nav-btn" onclick="galleryNav(1)" aria-label="Next image">→</button>
+          <button class="gallery-nav-btn" id="galleryPrev" aria-label="Previous image">←</button>
+          <button class="gallery-nav-btn" id="galleryNext" aria-label="Next image">→</button>
         </div>
       </div>
     </div>
@@ -2511,11 +2522,11 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 
       <div class="add-to-cart-row">
         <div class="qty-ctrl" role="group" aria-label="Quantity">
-          <button class="qty-btn" onclick="changeQty(-1)" aria-label="Decrease quantity">−</button>
+          <button class="qty-btn" id="qtyMinus" aria-label="Decrease quantity">−</button>
           <div class="qty-display" id="qty" aria-live="polite" aria-atomic="true">1</div>
-          <button class="qty-btn" onclick="changeQty(1)" aria-label="Increase quantity">+</button>
+          <button class="qty-btn" id="qtyPlus" aria-label="Increase quantity">+</button>
         </div>
-        <button class="btn-add-cart" id="addToCartBtn" onclick="addToCart()">Add to Cart</button>
+        <button class="btn-add-cart" id="addToCartBtn">Add to Cart</button>
       </div>
 
       <div class="delivery-note">Estimated delivery: <strong>4–6 weeks</strong> · Free white-glove delivery</div>
@@ -2523,14 +2534,14 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 
       <div class="accordion" role="list">
         <div class="accordion-item open" role="listitem">
-          <button class="accordion-trigger" onclick="toggleAccordion(this)" aria-expanded="true">
+          <button class="accordion-trigger" data-action="accordion" aria-expanded="true">
             <span class="accordion-title">Description</span>
             <span class="accordion-icon" aria-hidden="true">+</span>
           </button>
           <div class="accordion-body" role="region">The Koto Chair was designed with Swedish designer Lena Björk in her Stockholm studio. Its generous proportions invite you to settle in — to read, to think, to simply be. The walnut frame is hand-finished with a natural oil that deepens over years of use.</div>
         </div>
         <div class="accordion-item" role="listitem">
-          <button class="accordion-trigger" onclick="toggleAccordion(this)" aria-expanded="false">
+          <button class="accordion-trigger" data-action="accordion" aria-expanded="false">
             <span class="accordion-title">Dimensions</span>
             <span class="accordion-icon" aria-hidden="true">+</span>
           </button>
@@ -2545,14 +2556,14 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
           </div>
         </div>
         <div class="accordion-item" role="listitem">
-          <button class="accordion-trigger" onclick="toggleAccordion(this)" aria-expanded="false">
+          <button class="accordion-trigger" data-action="accordion" aria-expanded="false">
             <span class="accordion-title">Materials & Care</span>
             <span class="accordion-icon" aria-hidden="true">+</span>
           </button>
           <div class="accordion-body" role="region">Frame in FSC-certified European walnut, hand-oiled. Upholstery in 100% long-staple linen woven in Portugal. Spot clean with a damp cloth. Re-oil frame annually with natural oil for best results.</div>
         </div>
         <div class="accordion-item" role="listitem">
-          <button class="accordion-trigger" onclick="toggleAccordion(this)" aria-expanded="false">
+          <button class="accordion-trigger" data-action="accordion" aria-expanded="false">
             <span class="accordion-title">Sustainability</span>
             <span class="accordion-icon" aria-hidden="true">+</span>
           </button>
@@ -2566,22 +2577,22 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
     <span class="eyebrow reveal">You may also like</span>
     <div class="section-title reveal" style="margin-top:10px;">Complete the room.</div>
     <div class="related-grid">
-      <div class="related-item reveal" onclick="navigate('product')" tabindex="0" role="article" aria-label="Noa Floor Lamp">
+      <div class="related-item reveal" data-action="navigate" data-page="product" tabindex="0" role="article" aria-label="Noa Floor Lamp">
         <div class="related-img"><img src="https://images.unsplash.com/photo-1563461660947-507ef49e9c47?w=400&q=70" alt="Noa Floor Lamp" loading="lazy"></div>
         <div class="related-name">Noa Floor Lamp</div>
         <div class="related-price">€ 680</div>
       </div>
-      <div class="related-item reveal reveal-delay-1" onclick="navigate('product')" tabindex="0" role="article" aria-label="Seno Sideboard">
+      <div class="related-item reveal reveal-delay-1" data-action="navigate" data-page="product" tabindex="0" role="article" aria-label="Seno Sideboard">
         <div class="related-img"><img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=400&q=70" alt="Seno Sideboard" loading="lazy"></div>
         <div class="related-name">Seno Sideboard</div>
         <div class="related-price">€ 2,800</div>
       </div>
-      <div class="related-item reveal reveal-delay-2" onclick="navigate('product')" tabindex="0" role="article" aria-label="Ono Coffee Table">
+      <div class="related-item reveal reveal-delay-2" data-action="navigate" data-page="product" tabindex="0" role="article" aria-label="Ono Coffee Table">
         <div class="related-img"><img src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=400&q=70" alt="Ono Coffee Table" loading="lazy"></div>
         <div class="related-name">Ono Coffee Table</div>
         <div class="related-price">€ 1,860</div>
       </div>
-      <div class="related-item reveal reveal-delay-3" onclick="navigate('product')" tabindex="0" role="article" aria-label="Ryo Vase">
+      <div class="related-item reveal reveal-delay-3" data-action="navigate" data-page="product" tabindex="0" role="article" aria-label="Ryo Vase">
         <div class="related-img"><img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=400&q=70" alt="Ryo Vase" loading="lazy"></div>
         <div class="related-name">Ryo Vase — Tall</div>
         <div class="related-price">€ 220</div>
@@ -2686,7 +2697,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 
   <div class="about-cta">
     <div class="about-cta-title reveal">Ready to find your<br>next object?</div>
-    <button class="btn-primary reveal" onclick="navigate('collection')"><span>Explore the Collection</span></button>
+    <button class="btn-primary reveal" data-action="navigate" data-page="collection"><span>Explore the Collection</span></button>
   </div>
 
   <div class="footer-mini">
@@ -2715,14 +2726,14 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
   <!-- Featured article -->
   <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:0.5px solid rgba(26,26,24,0.1);">
     <div style="overflow:hidden;min-height:440px;">
-      <img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=800&q=75" alt="Studio visit — Lena Björk" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.7s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
+      <img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=800&q=75" alt="Studio visit — Lena Björk" loading="lazy" class="journal-hero-img">
     </div>
     <div style="padding:64px 56px;display:flex;flex-direction:column;justify-content:center;background:var(--linen);">
       <span class="eyebrow" style="margin-bottom:16px;">Featured — Studio Visit</span>
       <h2 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:36px;color:var(--obsidian);line-height:1.15;margin-bottom:16px;">Inside Lena Björk's Stockholm workshop — where the Koto Chair was born.</h2>
       <p style="font-size:12px;font-weight:300;color:var(--slate);line-height:1.9;margin-bottom:32px;">We spent two days in Lena's studio in Södermalm, watching how a chair moves from a sketch on kraft paper to a finished piece of furniture. What we found was a process defined entirely by patience.</p>
       <div style="display:flex;align-items:center;gap:24px;">
-        <button class="btn-text" onclick="showToast('Article coming soon')">Read the story</button>
+        <button class="btn-text" id="featuredReadBtn">Read the story</button>
         <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.08em;">12 min read · March 2025</span>
       </div>
     </div>
@@ -2735,19 +2746,19 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <span class="eyebrow" style="margin-bottom:8px;">All Stories</span>
         <div class="section-title">From the archive.</div>
       </div>
-      <div style="display:flex;gap:8px;">
-        <button class="filter-chip active" style="font-size:10px;">All</button>
-        <button class="filter-chip" style="font-size:10px;">Makers</button>
-        <button class="filter-chip" style="font-size:10px;">Materials</button>
-        <button class="filter-chip" style="font-size:10px;">Process</button>
+      <div style="display:flex;gap:8px;" role="toolbar" aria-label="Filter articles">
+        <button class="filter-chip active" style="font-size:10px;" data-journal-filter="all" aria-pressed="true">All</button>
+        <button class="filter-chip" style="font-size:10px;" data-journal-filter="makers" aria-pressed="false">Makers</button>
+        <button class="filter-chip" style="font-size:10px;" data-journal-filter="materials" aria-pressed="false">Materials</button>
+        <button class="filter-chip" style="font-size:10px;" data-journal-filter="process" aria-pressed="false">Process</button>
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px 24px;">
+    <div id="journalGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px 24px;">
 
-      <div class="reveal" style="cursor:none;" onclick="showToast('Article coming soon')">
-        <div style="overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;">
-          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=600&q=70" alt="Marble quarry Carrara" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+      <div class="reveal journal-article" data-journal-cat="materials" style="cursor:none;">
+        <div class="j-img">
+          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=600&q=70" alt="Marble quarry Carrara" loading="lazy" >
         </div>
         <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Materials</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">The quarry Marco Ferretti's family has worked since 1948.</h3>
@@ -2755,9 +2766,9 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">8 min read · February 2025</span>
       </div>
 
-      <div class="reveal reveal-delay-1" style="cursor:none;" onclick="showToast('Article coming soon')">
-        <div style="overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;">
-          <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=70" alt="Living with furniture" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+      <div class="reveal reveal-delay-1 journal-article" data-journal-cat="process" style="cursor:none;">
+        <div class="j-img">
+          <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=70" alt="Living with furniture" loading="lazy" >
         </div>
         <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Process</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">Why we live with every piece before we sell it.</h3>
@@ -2765,9 +2776,9 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">6 min read · January 2025</span>
       </div>
 
-      <div class="reveal reveal-delay-2" style="cursor:none;" onclick="showToast('Article coming soon')">
-        <div style="overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;">
-          <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=70" alt="Chair craftsmanship" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+      <div class="reveal reveal-delay-2 journal-article" data-journal-cat="makers" style="cursor:none;">
+        <div class="j-img">
+          <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=70" alt="Chair craftsmanship" loading="lazy" >
         </div>
         <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Makers</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">What slow furniture actually means — a conversation with Lena.</h3>
@@ -2775,9 +2786,9 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">10 min read · December 2024</span>
       </div>
 
-      <div class="reveal" style="cursor:none;" onclick="showToast('Article coming soon')">
-        <div style="overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;">
-          <img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=600&q=70" alt="Portuguese linen weaving" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+      <div class="reveal journal-article" data-journal-cat="materials" style="cursor:none;">
+        <div class="j-img">
+          <img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=600&q=70" alt="Portuguese linen weaving" loading="lazy" >
         </div>
         <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Materials</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">Ana Sousa on flax, family, and the looms that survived three generations.</h3>
@@ -2785,9 +2796,9 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">7 min read · November 2024</span>
       </div>
 
-      <div class="reveal reveal-delay-1" style="cursor:none;" onclick="showToast('Article coming soon')">
-        <div style="overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;">
-          <img src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=600&q=70" alt="Coffee table design" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+      <div class="reveal reveal-delay-1 journal-article" data-journal-cat="process" style="cursor:none;">
+        <div class="j-img">
+          <img src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=600&q=70" alt="Coffee table design" loading="lazy" >
         </div>
         <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Process</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">The table that took nine prototypes to get right — and why we kept going.</h3>
@@ -2795,9 +2806,9 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">9 min read · October 2024</span>
       </div>
 
-      <div class="reveal reveal-delay-2" style="cursor:none;" onclick="showToast('Article coming soon')">
-        <div style="overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;">
-          <img src="https://images.unsplash.com/photo-1549187774-b4e9b0445b41?w=600&q=70" alt="Bouclé textile" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+      <div class="reveal reveal-delay-2 journal-article" data-journal-cat="materials" style="cursor:none;">
+        <div class="j-img">
+          <img src="https://images.unsplash.com/photo-1549187774-b4e9b0445b41?w=600&q=70" alt="Bouclé textile" loading="lazy" >
         </div>
         <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Materials</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">Bouclé is everywhere. Here is why most of it is wrong.</h3>
@@ -2808,7 +2819,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
     </div>
 
     <div style="text-align:center;margin-top:56px;" class="reveal">
-      <button class="btn-outline" onclick="showToast('More articles coming soon')">Load More Stories</button>
+      <button class="btn-outline" id="journalLoadMore">Load More Stories</button>
     </div>
   </div>
 
@@ -2837,28 +2848,26 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 <script>
 
 /* ── Custom Cursor ── */
-const dot = document.getElementById('cursorDot');
+const dot  = document.getElementById('cursorDot');
 const ring = document.getElementById('cursorRing');
-let mx = 0, my = 0;
 
 document.addEventListener('mousemove', e => {
-  mx = e.clientX; my = e.clientY;
-  dot.style.left = mx + 'px';
-  dot.style.top = my + 'px';
-  ring.style.left = mx + 'px';
-  ring.style.top = my + 'px';
+  dot.style.left  = e.clientX + 'px';
+  dot.style.top   = e.clientY + 'px';
+  ring.style.left = e.clientX + 'px';
+  ring.style.top  = e.clientY + 'px';
 });
 
 document.addEventListener('mouseover', e => {
-  const t = e.target.closest('button, a, [role="link"], [tabindex], .product-card, .swatch, .thumb, .filter-chip');
-  document.body.classList.toggle('cursor-hover', !!t);
+  const t    = e.target.closest('button, a, [role="link"], [tabindex], .product-card, .swatch, .thumb, .filter-chip, .related-item, .journal-article');
   const dark = e.target.closest('.newsletter-section, .values-section, .about-hero, .editorial-break, .nav-drawer');
-  document.body.classList.toggle('cursor-dark', !!dark);
+  document.body.classList.toggle('cursor-hover', !!t);
+  document.body.classList.toggle('cursor-dark',  !!dark);
 });
 
 /* ── Page Transition ── */
 const curtain = document.getElementById('curtain');
-let currentPage = 'home';
+let currentPage     = 'home';
 let isTransitioning = false;
 
 function navigate(name) {
@@ -2879,11 +2888,79 @@ function showPage(name) {
   document.getElementById('page-' + name).classList.add('active');
   document.querySelectorAll('.nav-links a').forEach(a => { a.classList.remove('active'); a.removeAttribute('aria-current'); });
   const map = { home: 'nav-home', collection: 'nav-collection', about: 'nav-about', journal: 'nav-journal', product: 'nav-collection' };
-  if (map[name]) { const el = document.getElementById(map[name]); if(el){ el.classList.add('active'); el.setAttribute('aria-current','page'); } }
+  if (map[name]) {
+    const el = document.getElementById(map[name]);
+    if (el) { el.classList.add('active'); el.setAttribute('aria-current', 'page'); }
+  }
   currentPage = name;
   window.scrollTo({ top: 0, behavior: 'instant' });
   triggerReveal();
 }
+
+/* ── Global click delegation ── */
+document.addEventListener('click', e => {
+  // Navigate actions
+  const nav = e.target.closest('[data-action="navigate"]');
+  if (nav) {
+    e.preventDefault();
+    const page = nav.dataset.page;
+    if (nav.dataset.closedrawer) toggleDrawer();
+    navigate(page);
+    return;
+  }
+
+  // Accordion
+  const acc = e.target.closest('[data-action="accordion"]');
+  if (acc) {
+    const item   = acc.closest('.accordion-item');
+    const isOpen = item.classList.contains('open');
+    item.classList.toggle('open', !isOpen);
+    acc.setAttribute('aria-expanded', !isOpen);
+    return;
+  }
+
+  // Filter chips (collection)
+  const chip = e.target.closest('[data-filter-type]');
+  if (chip) { setFilter(chip, chip.dataset.filterType); return; }
+
+  // Journal filter chips
+  const jchip = e.target.closest('[data-journal-filter]');
+  if (jchip) { setJournalFilter(jchip); return; }
+
+  // Thumb gallery
+  const thumb = e.target.closest('[data-thumb-idx]');
+  if (thumb) { switchThumb(thumb, parseInt(thumb.dataset.thumbIdx)); return; }
+
+  // Product cards and related items — navigate to product
+  const card = e.target.closest('.product-card, .related-item');
+  if (card && !e.target.closest('.product-hover-overlay')) {
+    navigate('product');
+    return;
+  }
+
+  // Journal articles
+  const article = e.target.closest('.journal-article');
+  if (article) { showToast('Article coming soon'); return; }
+});
+
+/* ── Specific button wiring ── */
+document.getElementById('cartBtn').addEventListener('click', openCart);
+document.getElementById('hamburger').addEventListener('click', toggleDrawer);
+document.getElementById('drawerClose').addEventListener('click', toggleDrawer);
+document.getElementById('drawerCartClose').addEventListener('click', closeCart);
+document.getElementById('cartOverlay').addEventListener('click', closeCart);
+document.getElementById('drawerContinue').addEventListener('click', () => { closeCart(); navigate('collection'); });
+document.getElementById('checkoutClose').addEventListener('click', closeCheckout);
+document.getElementById('checkoutSubmit').addEventListener('click', submitCheckout);
+document.getElementById('checkoutOpenBtn').addEventListener('click', openCheckout);
+document.getElementById('checkoutOverlay').addEventListener('click', e => { if (e.target === document.getElementById('checkoutOverlay')) closeCheckout(); });
+document.getElementById('galleryPrev').addEventListener('click', () => galleryNav(-1));
+document.getElementById('galleryNext').addEventListener('click', () => galleryNav(1));
+document.getElementById('qtyMinus').addEventListener('click', () => changeQty(-1));
+document.getElementById('qtyPlus').addEventListener('click',  () => changeQty(1));
+document.getElementById('addToCartBtn').addEventListener('click', addToCart);
+document.getElementById('journalLoadMore').addEventListener('click', () => showToast('More articles coming soon'));
+document.getElementById('featuredReadBtn').addEventListener('click', () => showToast('Article coming soon'));
 
 /* ── Scroll Reveal ── */
 const revealObserver = new IntersectionObserver(entries => {
@@ -2901,14 +2978,15 @@ function triggerReveal() {
 triggerReveal();
 
 /* ── Sticky Nav Shadow ── */
-const nav = document.getElementById('mainNav');
-window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 20); });
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 20);
+});
 
 /* ── Mobile Nav Drawer ── */
 function toggleDrawer() {
-  const drawer = document.getElementById('navDrawer');
-  const hamburger = document.getElementById('hamburger');
-  const isOpen = drawer.classList.toggle('open');
+  const drawer     = document.getElementById('navDrawer');
+  const hamburger  = document.getElementById('hamburger');
+  const isOpen     = drawer.classList.toggle('open');
   hamburger.classList.toggle('open', isOpen);
   hamburger.setAttribute('aria-expanded', isOpen);
   document.body.style.overflow = isOpen ? 'hidden' : '';
@@ -2919,7 +2997,6 @@ function openCart() {
   document.getElementById('cartOverlay').classList.add('open');
   document.getElementById('cartDrawer').classList.add('open');
   document.body.style.overflow = 'hidden';
-  document.getElementById('cartDrawer').focus();
 }
 
 function closeCart() {
@@ -2928,11 +3005,12 @@ function closeCart() {
   document.body.style.overflow = '';
 }
 
+/* ── Keyboard shortcuts ── */
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeCart();
     closeCheckout();
-    if(document.getElementById('navDrawer').classList.contains('open')) toggleDrawer();
+    if (document.getElementById('navDrawer').classList.contains('open')) toggleDrawer();
   }
 });
 
@@ -2943,24 +3021,34 @@ function bumpCart() {
   cartItems++;
   const el = document.getElementById('cartCount');
   el.textContent = cartItems;
-  el.setAttribute('aria-label', `Open cart, ${cartItems} items`);
+  el.setAttribute('aria-label', 'Open cart, ' + cartItems + ' items');
   el.classList.remove('bump');
   void el.offsetWidth;
   el.classList.add('bump');
 }
 
-/* ── Filter (working) ── */
+/* ── Collection Filter ── */
 let activeCategory = 'all';
 let activeMaterial = '';
 
 function setFilter(el, type) {
   const group = el.closest('.filter-group');
-  group.querySelectorAll('.filter-chip').forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed','false'); });
-  el.classList.add('active');
-  el.setAttribute('aria-pressed','true');
+  group.querySelectorAll('.filter-chip').forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed', 'false'); });
 
-  if (type === 'cat') activeCategory = el.dataset.filter;
-  if (type === 'mat') activeMaterial = activeMaterial === el.dataset.filter ? '' : el.dataset.filter;
+  if (type === 'cat') {
+    activeCategory = el.dataset.filter;
+    el.classList.add('active');
+    el.setAttribute('aria-pressed', 'true');
+  }
+
+  if (type === 'mat') {
+    const wasActive = activeMaterial === el.dataset.filter;
+    activeMaterial  = wasActive ? '' : el.dataset.filter;
+    if (!wasActive) {
+      el.classList.add('active');
+      el.setAttribute('aria-pressed', 'true');
+    }
+  }
 
   filterProducts();
 }
@@ -2969,11 +3057,11 @@ function filterProducts() {
   const cards = document.querySelectorAll('#productGrid .product-card');
   let visible = 0;
   cards.forEach(card => {
-    const cat = card.dataset.cat || '';
-    const mat = card.dataset.mat || '';
+    const cat      = card.dataset.cat || '';
+    const mat      = card.dataset.mat || '';
     const catMatch = activeCategory === 'all' || cat.includes(activeCategory);
     const matMatch = !activeMaterial || mat.includes(activeMaterial);
-    const show = catMatch && matMatch;
+    const show     = catMatch && matMatch;
     card.style.display = show ? '' : 'none';
     if (show) visible++;
   });
@@ -2981,11 +3069,26 @@ function filterProducts() {
   if (count) count.textContent = visible + ' object' + (visible !== 1 ? 's' : '');
 }
 
-/* ── Qty Control ── */
+/* ── Journal Filter ── */
+let activeJournalCat = 'all';
+
+function setJournalFilter(el) {
+  document.querySelectorAll('[data-journal-filter]').forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed', 'false'); });
+  el.classList.add('active');
+  el.setAttribute('aria-pressed', 'true');
+  activeJournalCat = el.dataset.journalFilter;
+
+  document.querySelectorAll('.journal-article').forEach(article => {
+    const cat  = article.dataset.journalCat || '';
+    const show = activeJournalCat === 'all' || cat === activeJournalCat;
+    article.classList.toggle('hidden', !show);
+  });
+}
+
+/* ── Quantity Control ── */
 function changeQty(delta) {
-  const el = document.getElementById('qty');
-  let val = parseInt(el.textContent) + delta;
-  if (val < 1) val = 1;
+  const el  = document.getElementById('qty');
+  const val = Math.max(1, parseInt(el.textContent) + delta);
   el.textContent = val;
 }
 
@@ -3007,14 +3110,6 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 3000);
 }
 
-/* ── Accordion ── */
-function toggleAccordion(trigger) {
-  const item = trigger.closest('.accordion-item');
-  const isOpen = item.classList.contains('open');
-  item.classList.toggle('open', !isOpen);
-  trigger.setAttribute('aria-expanded', !isOpen);
-}
-
 /* ── Gallery Thumbnails ── */
 const galleryImages = [
   'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=800&q=80',
@@ -3026,34 +3121,53 @@ const galleryImages = [
 let currentImg = 0;
 
 function switchThumb(thumb, idx) {
-  document.querySelectorAll('.thumb').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+  document.querySelectorAll('.thumb').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
   thumb.classList.add('active');
-  thumb.setAttribute('aria-selected','true');
+  thumb.setAttribute('aria-selected', 'true');
   currentImg = idx;
-  const img = document.getElementById('mainGalleryImg');
+  const img    = document.getElementById('mainGalleryImg');
   img.style.opacity = '0';
   setTimeout(() => { img.src = galleryImages[idx]; img.style.opacity = '1'; }, 200);
 }
 
 function galleryNav(dir) {
   currentImg = (currentImg + dir + galleryImages.length) % galleryImages.length;
-  const thumbs = document.querySelectorAll('.thumb');
-  switchThumb(thumbs[currentImg], currentImg);
+  switchThumb(document.querySelectorAll('.thumb')[currentImg], currentImg);
 }
 
 /* ── Swatch selection ── */
 document.querySelectorAll('.swatch-row').forEach(row => {
   row.querySelectorAll('.swatch').forEach(sw => {
     sw.addEventListener('click', () => {
-      row.querySelectorAll('.swatch').forEach(s => { s.classList.remove('active'); s.setAttribute('aria-checked','false'); });
+      row.querySelectorAll('.swatch').forEach(s => { s.classList.remove('active'); s.setAttribute('aria-checked', 'false'); });
       sw.classList.add('active');
-      sw.setAttribute('aria-checked','true');
+      sw.setAttribute('aria-checked', 'true');
     });
-    sw.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sw.click(); } });
+    sw.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sw.click(); } });
   });
 });
 
-/* ── Checkout Modal ── */
+/* ── Newsletter ── */
+document.querySelectorAll('form[novalidate]').forEach(form => {
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const input = form.querySelector('input[type="email"]');
+    if (input && input.value && input.validity.valid) {
+      showToast("Welcome to Forma — you're subscribed");
+      input.value = '';
+    } else if (input) {
+      showToast('Please enter a valid email address');
+      input.focus();
+    }
+  });
+});
+
+/* ── Keyboard nav for product/related cards ── */
+document.querySelectorAll('.product-card, .related-item').forEach(card => {
+  card.addEventListener('keydown', e => { if (e.key === 'Enter') navigate('product'); });
+});
+
+/* ── Checkout ── */
 function openCheckout() {
   closeCart();
   setTimeout(() => {
@@ -3069,35 +3183,26 @@ function closeCheckout() {
 }
 
 function submitCheckout() {
-  const first = document.getElementById('co-first').value.trim();
-  const email = document.getElementById('co-email').value.trim();
-  const address = document.getElementById('co-address').value.trim();
-  if (!first || !email || !address) {
+  const firstEl   = document.getElementById('co-first');
+  const emailEl   = document.getElementById('co-email');
+  const addressEl = document.getElementById('co-address');
+  const first   = firstEl.value.trim();
+  const email   = emailEl.value.trim();
+  const address = addressEl.value.trim();
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  if (!first || !address) {
     showToast('Please fill in all required fields');
+    return;
+  }
+  if (!email || !emailValid) {
+    showToast('Please enter a valid email address');
+    emailEl.focus();
     return;
   }
   closeCheckout();
   showToast('Order placed — thank you, ' + first + '!');
 }
-
-document.getElementById('checkoutOverlay').addEventListener('click', e => {
-  if (e.target === document.getElementById('checkoutOverlay')) closeCheckout();
-});
-
-
-function handleNewsletter(e) {
-  e.preventDefault();
-  const input = document.getElementById('nl-email');
-  if (input.value && input.validity.valid) {
-    showToast('Welcome to Forma — you\'re subscribed');
-    input.value = '';
-  }
-}
-
-/* ── Keyboard nav for product cards ── */
-document.querySelectorAll('.product-card').forEach(card => {
-  card.addEventListener('keydown', e => { if(e.key === 'Enter') card.click(); });
-});
 
 </script>
 </body>
