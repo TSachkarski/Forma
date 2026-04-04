@@ -20,7 +20,8 @@ html { scroll-behavior: smooth; }
   --linen: #f5f3ef;
   --parchment: #ede9e1;
   --sand: #c8b89a;
-  --slate: #8a8a7e;
+  --slate: #5a5a53;
+  --slate-dark: #a8a89e;
   --charcoal: #3d3d36;
   --gap: 2px;
 }
@@ -881,7 +882,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--sand);
+  color: var(--charcoal);
   font-weight: 300;
   margin-bottom: 16px;
 }
@@ -1235,7 +1236,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
   text-transform: uppercase;
   padding: 4px 12px;
   border: 0.5px solid var(--sand);
-  color: var(--sand);
+  color: var(--charcoal);
   font-weight: 300;
   margin-bottom: 20px;
 }
@@ -1581,7 +1582,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
   font-size: 10px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--sand);
+  color: var(--charcoal);
   font-weight: 300;
   margin-bottom: 12px;
 }
@@ -1677,7 +1678,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
    ACCESSIBILITY
 ═══════════════════════════════════════ */
 *:focus-visible {
-  outline: 2px solid var(--sand);
+  outline: 2px solid var(--obsidian);
   outline-offset: 3px;
 }
 
@@ -2002,11 +2003,91 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
   border-bottom: 1.5px solid var(--obsidian);
 }
 
+
+/* ═══════════════════════════════════════
+   REDUCED MOTION
+═══════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .announce-inner { animation: none; }
+  .hero-visual img { animation: none; transform: scale(1.04); }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  background: var(--obsidian);
+  color: var(--linen);
+  padding: 10px 20px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 300;
+  z-index: 10000;
+  transition: top 0.2s;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+
+/* ═══════════════════════════════════════
+   TOUCH TARGET EXPANSION (WCAG 2.5.5)
+═══════════════════════════════════════ */
+.dqty-btn,
+.qty-btn,
+.gallery-nav-btn,
+.swatch,
+.thumb,
+.filter-chip,
+.drawer-close,
+.nav-drawer-close,
+.co-close,
+.hamburger {
+  position: relative;
+}
+
+.dqty-btn::before,
+.gallery-nav-btn::before,
+.swatch::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+}
+
+
+/* ═══════════════════════════════════════
+   SLATE ON DARK BACKGROUNDS — CONTRAST FIX
+   --slate-dark passes 7.27:1 on obsidian
+═══════════════════════════════════════ */
+.newsletter-section .eyebrow,
+.newsletter-section p,
+.about-hero .about-hero-sub,
+.about-hero-sub,
+.values-section .value-desc,
+.editorial-break .eb-eyebrow,
+.nav-drawer .footer-copy {
+  color: var(--slate-dark);
+}
+
 </style>
 </head>
 <body>
 
 <!-- Custom cursor -->
+<a href="#main-content" class="skip-link">Skip to content</a>
+
 <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
@@ -2174,7 +2255,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 <!-- ══════════════════════════════════
      PAGE: HOME
 ══════════════════════════════════ -->
-<div class="page active" id="page-home">
+<div class="page active" id="page-home" tabindex="-1">
 
   <div class="hero">
     <div class="hero-visual">
@@ -2500,7 +2581,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 
     <div class="product-panel reveal">
       <div class="p-badge">New Arrival</div>
-      <h1 class="p-title">Koto Lounge<br>Chair</h1>
+      <h2 class="p-title">Koto Lounge<br>Chair</h2>
       <div class="p-subtitle">Natural linen · Walnut frame · Hand-finished</div>
       <div class="p-price" aria-label="Price: €1,240">€ 1,240</div>
       <hr class="p-divider">
@@ -2614,7 +2695,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 <div class="page" id="page-about">
 
   <div class="about-hero">
-    <span class="eyebrow" style="color:var(--slate);">Est. 2019 — Amsterdam</span>
+    <span class="eyebrow" style="color:var(--slate-dark);">Est. 2019 — Amsterdam</span>
     <h1 class="about-hero-title">We curate objects<br>that <em>earn their place</em><br>in a room.</h1>
     <p class="about-hero-sub">Forma is a small team of five. We travel, we question, we live with things before we sell them. Every object in the collection has passed through our hands.</p>
   </div>
@@ -2717,8 +2798,8 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
   <div style="background:var(--obsidian);padding:80px 48px 64px;position:relative;overflow:hidden;">
     <div style="position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=1400&q=50') center/cover;opacity:0.1;"></div>
     <div style="position:relative;z-index:1;max-width:640px;">
-      <span class="eyebrow" style="color:var(--slate);margin-bottom:20px;display:block;">The Forma Journal</span>
-      <h1 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:52px;color:var(--linen);line-height:1.05;margin-bottom:20px;">Makers, materials,<br>and the <em style="font-style:italic;color:var(--sand);">way things are made.</em></h1>
+      <span class="eyebrow" style="color:var(--slate-dark);margin-bottom:20px;display:block;">The Forma Journal</span>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:52px;color:var(--linen);line-height:1.05;margin-bottom:20px;">Makers, materials,<br>and the <em style="font-style:italic;color:var(--charcoal);">way things are made.</em></h2>
       <p style="font-size:13px;font-weight:300;color:var(--slate);line-height:1.9;max-width:480px;">Essays, studio visits, and stories from the people and places behind the Forma collection.</p>
     </div>
   </div>
@@ -2760,7 +2841,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <div class="j-img">
           <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=600&q=70" alt="Marble quarry Carrara" loading="lazy" >
         </div>
-        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Materials</span>
+        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--charcoal);font-weight:300;">Materials</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">The quarry Marco Ferretti's family has worked since 1948.</h3>
         <p style="font-size:11px;font-weight:300;color:var(--slate);line-height:1.8;margin-bottom:12px;">Carrara marble is not a single material — it is thousands of variations of the same stone. We visited the quarry to understand why Marco insists on selecting every slab himself.</p>
         <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">8 min read · February 2025</span>
@@ -2770,7 +2851,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <div class="j-img">
           <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=70" alt="Living with furniture" loading="lazy" >
         </div>
-        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Process</span>
+        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--charcoal);font-weight:300;">Process</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">Why we live with every piece before we sell it.</h3>
         <p style="font-size:11px;font-weight:300;color:var(--slate);line-height:1.8;margin-bottom:12px;">Before any object joins the Forma collection, it spends at least four weeks in a real home. This is what we learned from a year of living tests.</p>
         <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">6 min read · January 2025</span>
@@ -2780,7 +2861,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <div class="j-img">
           <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=70" alt="Chair craftsmanship" loading="lazy" >
         </div>
-        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Makers</span>
+        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--charcoal);font-weight:300;">Makers</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">What slow furniture actually means — a conversation with Lena.</h3>
         <p style="font-size:11px;font-weight:300;color:var(--slate);line-height:1.8;margin-bottom:12px;">Speed is the enemy of craft. Lena Björk on why she refuses to scale, why she works with the same three suppliers, and why the Koto Chair took three years to finish.</p>
         <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">10 min read · December 2024</span>
@@ -2790,7 +2871,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <div class="j-img">
           <img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=600&q=70" alt="Portuguese linen weaving" loading="lazy" >
         </div>
-        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Materials</span>
+        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--charcoal);font-weight:300;">Materials</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">Ana Sousa on flax, family, and the looms that survived three generations.</h3>
         <p style="font-size:11px;font-weight:300;color:var(--slate);line-height:1.8;margin-bottom:12px;">The Sousa mill in Alentejo produces linen the old way. We visited to understand why that matters, and what is lost when factories replace the loom.</p>
         <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">7 min read · November 2024</span>
@@ -2800,7 +2881,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <div class="j-img">
           <img src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=600&q=70" alt="Coffee table design" loading="lazy" >
         </div>
-        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Process</span>
+        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--charcoal);font-weight:300;">Process</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">The table that took nine prototypes to get right — and why we kept going.</h3>
         <p style="font-size:11px;font-weight:300;color:var(--slate);line-height:1.8;margin-bottom:12px;">The Ono coffee table looks simple. Its simplicity cost us eighteen months. This is the story of why we threw out eight perfectly good tables to make one exceptional one.</p>
         <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">9 min read · October 2024</span>
@@ -2810,7 +2891,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
         <div class="j-img">
           <img src="https://images.unsplash.com/photo-1549187774-b4e9b0445b41?w=600&q=70" alt="Bouclé textile" loading="lazy" >
         </div>
-        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sand);font-weight:300;">Materials</span>
+        <span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--charcoal);font-weight:300;">Materials</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--obsidian);line-height:1.2;margin:8px 0 10px;">Bouclé is everywhere. Here is why most of it is wrong.</h3>
         <p style="font-size:11px;font-weight:300;color:var(--slate);line-height:1.8;margin-bottom:12px;">The textile of the moment has become a byword for fast-moving interior trends. We explain the difference between bouclé that lasts and bouclé that doesn't, and why it matters.</p>
         <span style="font-size:10px;color:var(--slate);font-weight:300;letter-spacing:0.06em;">5 min read · September 2024</span>
@@ -2825,7 +2906,7 @@ body.cursor-dark .cursor-ring { border-color: var(--linen); }
 
   <!-- Newsletter strip -->
   <div class="newsletter-section">
-    <span class="eyebrow" style="color:var(--slate);">Never miss a story</span>
+    <span class="eyebrow" style="color:var(--slate-dark);">Never miss a story</span>
     <div class="nl-title">The Journal, delivered to your inbox — every month.</div>
     <form class="nl-form" onsubmit="handleNewsletter(event)" novalidate>
       <label class="sr-only" for="nl-journal-email">Email address</label>
@@ -3203,6 +3284,42 @@ function submitCheckout() {
   closeCheckout();
   showToast('Order placed — thank you, ' + first + '!');
 }
+
+
+/* ── Focus Trap ── */
+function getFocusable(container) {
+  return Array.from(container.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]'
+  )).filter(el => !el.closest('[style*="display: none"]') && !el.closest('[style*="display:none"]'));
+}
+
+function trapFocus(container, e) {
+  const focusable = getFocusable(container);
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last  = focusable[focusable.length - 1];
+  if (e.shiftKey) {
+    if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+  } else {
+    if (document.activeElement === last)  { e.preventDefault(); first.focus(); }
+  }
+}
+
+// Cart drawer trap
+document.getElementById('cartDrawer').addEventListener('keydown', e => {
+  if (e.key === 'Tab') trapFocus(document.getElementById('cartDrawer'), e);
+});
+
+// Checkout modal trap
+document.getElementById('checkoutOverlay').addEventListener('keydown', e => {
+  if (e.key === 'Tab') trapFocus(document.querySelector('.checkout-modal'), e);
+});
+
+// Mobile nav drawer trap
+document.getElementById('navDrawer').addEventListener('keydown', e => {
+  if (e.key === 'Tab') trapFocus(document.getElementById('navDrawer'), e);
+});
+
 
 </script>
 </body>
